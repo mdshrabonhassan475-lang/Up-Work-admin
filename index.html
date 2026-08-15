@@ -1,0 +1,3255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+    <title>UP Work™ – Admin Control Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        /* ===================================================
+           ROOT VARIABLES - PREMIUM DARK NAVY
+           =================================================== */
+        :root {
+            --bg-primary: #0F172A;
+            --bg-secondary: #1E293B;
+            --bg-card: #1E293B;
+            --bg-card-hover: #2A3A4F;
+            --bg-input: #0F172A;
+            --bg-table: #0F172A;
+            --bg-table-alt: #1E293B;
+            --border-color: #2A3A4F;
+            --border-light: #3A4A5F;
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --gold: #F59E0B;
+            --gold-light: #FBBF24;
+            --gold-dark: #D97706;
+            --gold-gradient: linear-gradient(135deg, #F59E0B, #D97706);
+            --primary: #4F46E5;
+            --primary-light: #6366F1;
+            --primary-dark: #4338CA;
+            --success: #10B981;
+            --success-light: #34D399;
+            --danger: #EF4444;
+            --danger-light: #F87171;
+            --warning: #F59E0B;
+            --info: #3B82F6;
+            --glass-bg: rgba(30, 41, 59, 0.9);
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.4);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --radius-lg: 16px;
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --sidebar-width: 260px;
+            --header-height: 60px;
+            --font: 'Inter', sans-serif;
+        }
+
+        /* ===================================================
+           RESET & BASE
+           =================================================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: var(--font);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+        ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+        /* ===================================================
+           SIDEBAR - MOBILE FIRST DRAWER
+           =================================================== */
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 900;
+            display: none;
+        }
+        .sidebar-overlay.show { display: block; }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            max-width: 85vw;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 1000;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            overflow-y: auto;
+            overflow-x: hidden;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateX(-100%);
+            scrollbar-width: thin;
+        }
+        .sidebar.show { transform: translateX(0); }
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 10px; }
+
+        .sidebar-brand {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            background: var(--bg-secondary);
+            z-index: 10;
+            min-height: 60px;
+        }
+        .sidebar-brand .brand-icon {
+            width: 38px;
+            height: 38px;
+            background: var(--gold-gradient);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: #000;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+        .sidebar-brand .brand-text {
+            font-size: 1.1rem;
+            font-weight: 800;
+            background: var(--gold-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .sidebar-brand .brand-sub {
+            font-size: 0.55rem;
+            color: var(--text-muted);
+            -webkit-text-fill-color: var(--text-muted);
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-close {
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            display: block;
+        }
+        .sidebar-close:hover { color: var(--text-primary); }
+
+        .sidebar-nav {
+            padding: 8px 12px 30px;
+        }
+        .sidebar-nav .nav-label {
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+            padding: 14px 14px 6px;
+            font-weight: 700;
+        }
+        .sidebar-nav .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 9px 14px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.8rem;
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+            margin-bottom: 1px;
+        }
+        .sidebar-nav .nav-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-primary);
+        }
+        .sidebar-nav .nav-item.active {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--gold);
+            border-left: 3px solid var(--gold);
+        }
+        .sidebar-nav .nav-item i {
+            width: 20px;
+            text-align: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+        .sidebar-nav .nav-item .nav-badge {
+            margin-left: auto;
+            background: var(--danger);
+            color: #fff;
+            font-size: 0.55rem;
+            padding: 1px 7px;
+            border-radius: 20px;
+            font-weight: 700;
+        }
+        .sidebar-nav .nav-item .nav-badge.gold { background: var(--gold); color: #000; }
+        .sidebar-nav .nav-item .nav-badge.green { background: var(--success); }
+
+        .sidebar-nav .nav-sub {
+            padding-left: 32px;
+        }
+        .sidebar-nav .nav-sub .nav-item {
+            font-size: 0.72rem;
+            padding: 6px 14px;
+        }
+        .sidebar-nav .nav-sub .nav-item i {
+            font-size: 0.65rem;
+            width: 16px;
+        }
+
+        /* ===================================================
+           MAIN CONTENT - MOBILE FIRST
+           =================================================== */
+        .main-content {
+            flex: 1;
+            min-height: 100vh;
+            padding: 0;
+            transition: margin var(--transition);
+            width: 100%;
+        }
+
+        /* Top Header - Mobile First */
+        .top-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 12px;
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .top-header .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .top-header .header-left .menu-toggle {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 6px;
+            display: flex;
+        }
+        .top-header .header-left .page-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .top-header .header-left .page-title small {
+            font-weight: 400;
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            margin-left: 4px;
+        }
+        .top-header .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .top-header .header-right .header-time {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            display: none;
+        }
+        .top-header .header-right .header-notif {
+            position: relative;
+            cursor: pointer;
+            padding: 6px 8px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+        .top-header .header-right .header-notif:hover {
+            border-color: var(--gold);
+        }
+        .top-header .header-right .header-notif .notif-dot {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 7px;
+            height: 7px;
+            background: var(--danger);
+            border-radius: 50%;
+            border: 2px solid var(--bg-secondary);
+            display: none;
+        }
+        .top-header .header-right .header-notif .notif-dot.show { display: block; }
+
+        /* Page Content - Mobile First */
+        .page-content {
+            padding: 12px;
+            max-width: 100%;
+        }
+
+        /* ===================================================
+           PAGE SYSTEM
+           =================================================== */
+        .page {
+            display: none;
+            animation: fadeSlideIn 0.3s ease-out;
+        }
+        .page.active { display: block; }
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===================================================
+           GLASS CARDS - Mobile First
+           =================================================== */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 16px;
+            transition: var(--transition);
+            box-shadow: var(--shadow-card);
+            margin-bottom: 12px;
+        }
+        .glass-card:hover {
+            border-color: rgba(255, 255, 255, 0.06);
+        }
+        .glass-card .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .glass-card .card-header .card-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-primary);
+        }
+        .glass-card .card-header .card-title i {
+            color: var(--gold);
+        }
+        .glass-card .card-header .card-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        /* ===================================================
+           STAT CARDS - Mobile First (2 column)
+           =================================================== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .stat-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card:active { transform: scale(0.97); }
+        .stat-card .stat-icon {
+            position: absolute;
+            right: 12px;
+            top: 12px;
+            font-size: 1.4rem;
+            opacity: 0.08;
+        }
+        .stat-card .stat-label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .stat-card .stat-value {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+        .stat-gold .stat-value { color: var(--gold); }
+        .stat-green .stat-value { color: var(--success); }
+        .stat-red .stat-value { color: var(--danger); }
+        .stat-blue .stat-value { color: var(--info); }
+        .stat-purple .stat-value { color: var(--primary-light); }
+
+        /* ===================================================
+           TABLES - Mobile First (horizontal scroll)
+           =================================================== */
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            -webkit-overflow-scrolling: touch;
+            margin: 0 -4px;
+        }
+        .table-wrap table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.72rem;
+            min-width: 500px;
+        }
+        .table-wrap table thead {
+            background: var(--bg-secondary);
+            border-bottom: 2px solid var(--border-color);
+        }
+        .table-wrap table th {
+            text-align: left;
+            padding: 8px 10px;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--text-muted);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .table-wrap table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+            color: var(--text-secondary);
+            font-size: 0.72rem;
+        }
+        .table-wrap table tbody tr:active td { background: var(--bg-card-hover); }
+        .table-wrap table tbody tr:last-child td { border-bottom: none; }
+
+        /* ===================================================
+           BADGES
+           =================================================== */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.2px;
+            white-space: nowrap;
+        }
+        .badge-gold { background: rgba(245, 158, 11, 0.15); color: var(--gold); border: 1px solid rgba(245, 158, 11, 0.2); }
+        .badge-green { background: rgba(16, 185, 129, 0.12); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.2); }
+        .badge-red { background: rgba(239, 68, 68, 0.12); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.2); }
+        .badge-blue { background: rgba(59, 130, 246, 0.12); color: var(--info); border: 1px solid rgba(59, 130, 246, 0.2); }
+        .badge-purple { background: rgba(79, 70, 229, 0.12); color: var(--primary-light); border: 1px solid rgba(79, 70, 229, 0.2); }
+        .badge-gray { background: rgba(148, 163, 184, 0.08); color: var(--text-muted); border: 1px solid rgba(148, 163, 184, 0.1); }
+
+        /* ===================================================
+           BUTTONS - Mobile Friendly
+           =================================================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 6px 12px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.72rem;
+            cursor: pointer;
+            transition: var(--transition);
+            color: #fff;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            min-height: 32px;
+            touch-action: manipulation;
+        }
+        .btn:active { transform: scale(0.95); }
+        .btn-sm { padding: 4px 8px; font-size: 0.6rem; min-height: 26px; }
+        .btn-gold { background: var(--gold-gradient); color: #000; border: none; }
+        .btn-gold:active { opacity: 0.8; }
+        .btn-primary { background: var(--primary); border: none; }
+        .btn-success { background: var(--success); border: none; }
+        .btn-danger { background: var(--danger); border: none; }
+        .btn-warning { background: var(--warning); color: #000; border: none; }
+        .btn-outline { background: transparent; border: 1px solid var(--border-light); color: var(--text-secondary); }
+
+        /* ===================================================
+           FORMS - Mobile Friendly
+           =================================================== */
+        .form-group { margin-bottom: 10px; }
+        .form-group label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .form-control {
+            width: 100%;
+            padding: 8px 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 0.8rem;
+            font-family: var(--font);
+            transition: var(--transition);
+            outline: none;
+            -webkit-appearance: none;
+        }
+        .form-control:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.08);
+        }
+        .form-control::placeholder { color: var(--text-muted); }
+        select.form-control {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748B' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 30px;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        @media (min-width: 500px) {
+            .form-row { grid-template-columns: 1fr 1fr; }
+        }
+
+        /* ===================================================
+           SEARCH & FILTER - Mobile Friendly
+           =================================================== */
+        .search-filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+        .search-filter-bar .search-input {
+            flex: 1;
+            min-width: 120px;
+            padding: 7px 12px 7px 32px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 0.8rem;
+            transition: var(--transition);
+            outline: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: 8px center;
+            background-size: 14px;
+            min-height: 36px;
+        }
+        .search-filter-bar .search-input:focus { border-color: var(--gold); }
+        .search-filter-bar .filter-select {
+            padding: 7px 28px 7px 10px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-size: 0.72rem;
+            cursor: pointer;
+            outline: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748B' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            min-height: 36px;
+            min-width: 90px;
+        }
+        .search-filter-bar .filter-select:focus { border-color: var(--gold); }
+
+        /* ===================================================
+           TABS - Mobile Friendly
+           =================================================== */
+        .tabs {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 3px;
+            margin-bottom: 14px;
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            padding: 3px;
+            border: 1px solid var(--border-color);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .tabs .tab {
+            padding: 6px 12px;
+            border-radius: 5px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            background: none;
+            font-family: var(--font);
+            white-space: nowrap;
+            touch-action: manipulation;
+        }
+        .tabs .tab:active { transform: scale(0.95); }
+        .tabs .tab.active {
+            background: var(--gold);
+            color: #000;
+        }
+        .tabs .tab .tab-count {
+            background: rgba(255,255,255,0.15);
+            padding: 0 5px;
+            border-radius: 10px;
+            font-size: 0.55rem;
+            margin-left: 3px;
+        }
+        .tabs .tab.active .tab-count { background: rgba(0,0,0,0.12); }
+
+        /* ===================================================
+           EMPTY STATE
+           =================================================== */
+        .empty-state {
+            text-align: center;
+            padding: 30px 16px;
+            color: var(--text-muted);
+        }
+        .empty-state i {
+            font-size: 2.4rem;
+            margin-bottom: 8px;
+            opacity: 0.25;
+        }
+        .empty-state h3 {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+        .empty-state p {
+            font-size: 0.78rem;
+        }
+
+        /* ===================================================
+           MODAL - Mobile First
+           =================================================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            max-width: 100%;
+            width: 100%;
+            max-height: 92vh;
+            overflow-y: auto;
+            padding: 20px;
+            box-shadow: var(--shadow-lg);
+            animation: modalIn 0.25s ease-out;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.96) translateY(16px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-box .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .modal-box .modal-header h2 {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        .modal-box .modal-header .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        /* ===================================================
+           TOAST - Mobile Friendly
+           =================================================== */
+        .toast-container {
+            position: fixed;
+            bottom: 16px;
+            left: 16px;
+            right: 16px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 100%;
+        }
+        @media (min-width: 480px) {
+            .toast-container {
+                left: auto;
+                right: 20px;
+                max-width: 380px;
+                bottom: 24px;
+            }
+        }
+        .toast {
+            padding: 12px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: toastIn 0.35s ease-out;
+            color: var(--text-primary);
+            font-weight: 500;
+            font-size: 0.8rem;
+        }
+        .toast i { font-size: 1rem; flex-shrink: 0; }
+        .toast-success i { color: var(--success); }
+        .toast-error i { color: var(--danger); }
+        .toast-warning i { color: var(--warning); }
+        .toast-info i { color: var(--info); }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===================================================
+           STORAGE USAGE CARD
+           =================================================== */
+        .storage-usage {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 16px;
+            border: 1px solid var(--border-color);
+        }
+        .storage-usage .storage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .storage-usage .storage-header h4 {
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .storage-usage .storage-header h4 i { color: var(--gold); }
+        .storage-usage .storage-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .storage-usage .storage-stats .stat {
+            text-align: center;
+            padding: 6px;
+            background: var(--bg-primary);
+            border-radius: var(--radius-sm);
+        }
+        .storage-usage .storage-stats .stat .label {
+            font-size: 0.55rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .storage-usage .storage-stats .stat .value {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .storage-usage .storage-stats .stat .value.gold { color: var(--gold); }
+        .storage-usage .storage-stats .stat .value.green { color: var(--success); }
+        .storage-usage .storage-stats .stat .value.red { color: var(--danger); }
+        .storage-usage .bar-track {
+            height: 6px;
+            background: var(--bg-primary);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .storage-usage .bar-track .bar-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.8s ease;
+            background: var(--gold-gradient);
+        }
+        .storage-usage .storage-footer {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        /* ===================================================
+           CLEAR DATABASE BUTTON
+           =================================================== */
+        .clear-db-btn {
+            background: var(--danger);
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            touch-action: manipulation;
+        }
+        .clear-db-btn:active { transform: scale(0.95); }
+        .clear-db-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ===================================================
+           USER DETAIL GRID
+           =================================================== */
+        .user-detail-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        @media (min-width: 500px) {
+            .user-detail-grid { grid-template-columns: 1fr 1fr; }
+        }
+        .user-detail-grid .detail-section {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            border: 1px solid var(--border-color);
+        }
+        .user-detail-grid .detail-section h4 {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+        .user-detail-grid .detail-section .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 3px 0;
+            font-size: 0.75rem;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+        .user-detail-grid .detail-section .detail-row:last-child { border-bottom: none; }
+        .user-detail-grid .detail-section .detail-row .label { color: var(--text-muted); }
+        .user-detail-grid .detail-section .detail-row .value { color: var(--text-primary); font-weight: 500; }
+
+        /* ===================================================
+           RESPONSIVE BREAKPOINTS
+           =================================================== */
+        @media (min-width: 768px) {
+            .sidebar {
+                transform: translateX(0) !important;
+                position: fixed;
+            }
+            .sidebar-overlay { display: none !important; }
+            .sidebar-close { display: none !important; }
+            .top-header .header-left .menu-toggle { display: none; }
+            .top-header .header-right .header-time { display: block; }
+            .main-content { margin-left: var(--sidebar-width); }
+            .page-content { padding: 20px 28px; }
+            .stats-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+            .top-header { padding: 0 24px; }
+            .glass-card { padding: 20px; }
+        }
+
+        @media (min-width: 1024px) {
+            .stats-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+            .page-content { padding: 24px 32px; }
+            .glass-card { padding: 24px; }
+        }
+
+        @media (max-width: 380px) {
+            .stats-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+            .stat-card { padding: 10px 12px; }
+            .stat-card .stat-value { font-size: 1.1rem; }
+            .stat-card .stat-label { font-size: 0.55rem; }
+            .top-header .header-left .page-title { font-size: 0.75rem; }
+            .search-filter-bar .search-input { min-width: 80px; font-size: 0.72rem; }
+            .search-filter-bar .filter-select { min-width: 70px; font-size: 0.65rem; }
+            .btn { font-size: 0.65rem; padding: 5px 10px; min-height: 28px; }
+        }
+
+        /* ===================================================
+           UTILITY
+           =================================================== */
+        .text-gold { color: var(--gold); }
+        .text-green { color: var(--success); }
+        .text-red { color: var(--danger); }
+        .text-muted { color: var(--text-muted); }
+        .text-center { text-align: center; }
+        .mt-8 { margin-top: 8px; }
+        .mt-12 { margin-top: 12px; }
+        .mt-16 { margin-top: 16px; }
+        .mb-8 { margin-bottom: 8px; }
+        .gap-8 { gap: 8px; }
+        .flex { display: flex; }
+        .flex-wrap { flex-wrap: wrap; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .w-full { width: 100%; }
+        .hidden { display: none !important; }
+
+        .risk-low { color: var(--success); }
+        .risk-medium { color: var(--warning); }
+        .risk-high { color: var(--danger); }
+        .risk-critical { color: var(--danger); font-weight: 700; }
+
+        .progress-mini {
+            width: 100%;
+            height: 4px;
+            background: var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-mini .fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        .progress-mini .fill.gold { background: var(--gold-gradient); }
+        .progress-mini .fill.green { background: var(--success); }
+        .progress-mini .fill.blue { background: var(--info); }
+        .progress-mini .fill.red { background: var(--danger); }
+
+        /* Skeleton */
+        .skeleton {
+            background: linear-gradient(90deg, var(--bg-card) 25%, var(--bg-card-hover) 50%, var(--bg-card) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: var(--radius-sm);
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        /* Delete list item style */
+        .delete-list-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            font-size: 0.78rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .delete-list-item .icon { color: var(--danger); }
+        .delete-list-item .icon-green { color: var(--success); }
+    </style>
+</head>
+<body>
+
+    <!-- ===================================================
+    SIDEBAR OVERLAY
+    =================================================== -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- ===================================================
+    SIDEBAR
+    =================================================== -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">U</div>
+            <div>
+                <div class="brand-text">UP Work™</div>
+                <div class="brand-sub">Admin Control</div>
+            </div>
+            <button class="sidebar-close" onclick="toggleSidebar()"><i class="fas fa-times"></i></button>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-item active" data-page="dashboard"><i class="fas fa-th-large"></i> Dashboard</div>
+
+            <div class="nav-label">Users</div>
+            <div class="nav-item" data-page="users"><i class="fas fa-users"></i> All Users</div>
+            <div class="nav-sub">
+                <div class="nav-item" data-page="premium-users"><i class="fas fa-crown"></i> Premium</div>
+                <div class="nav-item" data-page="free-users"><i class="fas fa-user"></i> Free</div>
+                <div class="nav-item" data-page="premium-history"><i class="fas fa-history"></i> Premium History</div>
+                <div class="nav-item" data-page="expiring-premium"><i class="fas fa-clock"></i> Expiring</div>
+            </div>
+
+            <div class="nav-label">Security</div>
+            <div class="nav-item" data-page="duplicate-ip"><i class="fas fa-network-wired"></i> Duplicate IP</div>
+            <div class="nav-item" data-page="duplicate-device"><i class="fas fa-mobile-alt"></i> Duplicate Device</div>
+            <div class="nav-item" data-page="suspicious"><i class="fas fa-shield-alt"></i> Suspicious</div>
+            <div class="nav-item" data-page="banned"><i class="fas fa-ban"></i> Banned</div>
+
+            <div class="nav-label">Tasks</div>
+            <div class="nav-item" data-page="all-tasks"><i class="fas fa-tasks"></i> All Tasks</div>
+            <div class="nav-item" data-page="user-tasks"><i class="fas fa-list-check"></i> User Tasks</div>
+            <div class="nav-item" data-page="task-proofs"><i class="fas fa-image"></i> Proofs <span class="nav-badge gold" id="proofBadge">0</span></div>
+            <div class="nav-item" data-page="task-categories"><i class="fas fa-tags"></i> Categories</div>
+            <div class="nav-item" data-page="task-settings"><i class="fas fa-sliders-h"></i> Settings</div>
+
+            <div class="nav-label">Campaigns</div>
+            <div class="nav-item" data-page="campaigns"><i class="fas fa-bullhorn"></i> Campaigns</div>
+
+            <div class="nav-label">Premium</div>
+            <div class="nav-item" data-page="premium-packages"><i class="fas fa-crown"></i> Packages</div>
+            <div class="nav-item" data-page="premium-requests"><i class="fas fa-gem"></i> Requests <span class="nav-badge gold" id="premReqBadge">0</span></div>
+
+            <div class="nav-label">Engine</div>
+            <div class="nav-item" data-page="engine"><i class="fas fa-rocket"></i> Admin Engine</div>
+
+            <div class="nav-label">System</div>
+            <div class="nav-item" data-page="settings"><i class="fas fa-cog"></i> Settings</div>
+            <div class="nav-item" data-page="audit-log"><i class="fas fa-clipboard-list"></i> Audit Log</div>
+            <div class="nav-item" data-page="error-log"><i class="fas fa-bug"></i> Error Log <span class="nav-badge red" id="errorBadge">0</span></div>
+        </nav>
+    </aside>
+
+    <!-- ===================================================
+    MAIN CONTENT
+    =================================================== -->
+    <main class="main-content" id="mainContent">
+
+        <!-- TOP HEADER -->
+        <header class="top-header">
+            <div class="header-left">
+                <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                <span class="page-title" id="pageTitle">Dashboard</span>
+            </div>
+            <div class="header-right">
+                <span class="header-time" id="headerTime"></span>
+                <div class="header-notif" id="notifBtn">
+                    <i class="fas fa-bell"></i>
+                    <span class="notif-dot" id="notifDot"></span>
+                </div>
+            </div>
+        </header>
+
+        <div class="page-content">
+
+            <!-- ===================================================
+            PAGE: DASHBOARD
+            =================================================== -->
+            <div class="page active" id="page-dashboard">
+                <div class="stats-grid" id="dashStats"></div>
+
+                <!-- STORAGE USAGE - RESTORED -->
+                <div class="glass-card" id="storageCard">
+                    <div class="card-header">
+                        <span class="card-title"><i class="fas fa-database"></i> Firebase Storage</span>
+                        <button class="clear-db-btn" id="clearDbBtn" onclick="showClearModal()"><i class="fas fa-trash-alt"></i> Clear Temp Data</button>
+                    </div>
+                    <div class="storage-usage">
+                        <div class="storage-header">
+                            <h4><i class="fas fa-cloud"></i> Usage Overview</h4>
+                            <span id="storageStatus" class="badge badge-green">✅ Healthy</span>
+                        </div>
+                        <div class="storage-stats">
+                            <div class="stat"><div class="label">Used</div><div class="value gold" id="storageUsed">--</div></div>
+                            <div class="stat"><div class="label">Total</div><div class="value" id="storageTotal">--</div></div>
+                            <div class="stat"><div class="label">Remaining</div><div class="value green" id="storageRemaining">--</div></div>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill" id="storageFill" style="width:0%;"></div>
+                        </div>
+                        <div class="storage-footer">
+                            <span id="storagePercent">0%</span>
+                            <span id="storageCheckpoints">1 GB: -- | 10 GB: --</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-grid" id="dashStats2"></div>
+            </div>
+
+            <!-- ===================================================
+            PAGE: USERS
+            =================================================== -->
+            <div class="page" id="page-users">
+                <div class="glass-card">
+                    <div class="card-header">
+                        <span class="card-title"><i class="fas fa-users"></i> All Users</span>
+                        <span class="text-muted" style="font-size:0.65rem;" id="userCountLabel">0</span>
+                    </div>
+                    <div class="search-filter-bar">
+                        <input class="search-input" id="userSearch" placeholder="Search..." oninput="filterUsers()" />
+                        <select class="filter-select" id="userFilter" onchange="filterUsers()">
+                            <option value="all">All</option>
+                            <option value="free">Free</option>
+                            <option value="premium">Premium</option>
+                            <option value="banned">Banned</option>
+                        </select>
+                        <select class="filter-select" id="userSort" onchange="filterUsers()">
+                            <option value="newest">Newest</option>
+                            <option value="balance">Highest Balance</option>
+                            <option value="tasks">Most Tasks</option>
+                        </select>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>User</th><th>Type</th><th>Balance</th><th>Tasks</th><th>Status</th><th>Actions</th></tr></thead>
+                            <tbody id="userTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="flex items-center justify-between mt-8">
+                        <span class="text-muted" style="font-size:0.6rem;" id="userPaginationInfo"></span>
+                        <div class="flex gap-8">
+                            <button class="btn btn-sm btn-outline" onclick="prevUserPage()"><i class="fas fa-chevron-left"></i></button>
+                            <button class="btn btn-sm btn-outline" onclick="nextUserPage()"><i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================================================
+            PAGE: PREMIUM USERS
+            =================================================== -->
+            <div class="page" id="page-premium-users">
+                <div class="glass-card">
+                    <div class="card-header"><span class="card-title"><i class="fas fa-crown"></i> Premium Users</span></div>
+                    <div class="search-filter-bar">
+                        <input class="search-input" id="premiumSearch" placeholder="Search..." oninput="renderPremiumUsers()" />
+                        <select class="filter-select" id="premiumFilter" onchange="renderPremiumUsers()">
+                            <option value="all">All</option>
+                            <option value="active">Active</option>
+                            <option value="expiring">Expiring Soon</option>
+                            <option value="expired">Expired</option>
+                        </select>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>User</th><th>Package</th><th>Expiry</th><th>Days Left</th><th>Status</th><th>Actions</th></tr></thead>
+                            <tbody id="premiumTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================================================
+            PAGE: FREE USERS
+            =================================================== -->
+            <div class="page" id="page-free-users">
+                <div class="glass-card">
+                    <div class="card-header"><span class="card-title"><i class="fas fa-user"></i> Free Users</span></div>
+                    <input class="search-input" id="freeSearch" placeholder="Search..." oninput="renderFreeUsers()" style="width:100%;margin-bottom:12px;" />
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>User</th><th>Balance</th><th>Tasks</th><th>Last Active</th><th>Actions</th></tr></thead>
+                            <tbody id="freeTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================================================
+            PAGE: PREMIUM HISTORY
+            =================================================== -->
+            <div class="page" id="page-premium-history">
+                <div class="glass-card">
+                    <div class="card-header"><span class="card-title"><i class="fas fa-history"></i> Premium History</span></div>
+                    <div class="stats-grid" id="premHistoryStats" style="grid-template-columns:repeat(auto-fit,minmax(100px,1fr));"></div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>User</th><th>Package</th><th>Price</th><th>Start</th><th>Expiry</th><th>Status</th></tr></thead>
+                            <tbody id="premHistoryBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================================================
+            PAGE: EXPIRING PREMIUM
+            =================================================== -->
+            <div class="page" id="page-expiring-premium">
+                <div class="glass-card">
+                    <div class="card-header"><span class="card-title"><i class="fas fa-clock"></i> Expiring Premium</span></div>
+                    <div class="tabs" id="expiryTabs">
+                        <button class="tab active" data-days="0">Today</button>
+                        <button class="tab" data-days="3">3 Days</button>
+                        <button class="tab" data-days="7">7 Days</button>
+                        <button class="tab" data-days="-1">Expired</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>User</th><th>Package</th><th>Expiry</th><th>Countdown</th><th>Actions</th></tr></thead>
+                            <tbody id="expiryBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================================================
+            PAGE: DUPLICATE IP
+            =================================================== -->
+            <div class="page" id="page-duplicate-ip">
+                <div class="glass-card">
+                    <div class="card-header"><span class="card-title"><i class="fas fa-network-wired"></i> Duplicate IP</span></div>
+                    <p class="text-muted" style="font-size:0.7rem;margin-bottom:12px;">Shared networks may legitimately share IPs. Review carefully.</p>
+                    <div id="duplicateIPList"></div>
+                </div>
+            </div>
+
+            <!-- ===================================================
+            PAGE: DUPLICATE DEVICE
+            =================================================== -->
+            <div class="page" id="page-duplicate-device">
+                <div class="glass-card">
+                    <div class="card-header"><span class="card-title"><i class="fas fa-mobile-alt"></i> Duplicate Device</span></div>
+                    <div id="duplicateDeviceList"></div>
+                </div>
+            </div>
+
+            <!-- ===================================================
+            PAGE: SUSPICIOUS
+            =================================================== -->
+            <div class="page" id="page-suspicious">
+                <div class="glass-card">
+                    <div class="card-header"><span class="card-title"><i class="fas fa-shield-alt"></i> Suspicious Users</span></div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>User</th><th>Risk Level</th><th>Signals</th><th>Actions</th></tr></thead>
+                            <tbody id="suspiciousBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================================================
+            PAGE: BANNED
+            =================================================== -->
+            <div class="page" id="page-banned">
+                <div class="glass-card">
+                    <div class="card-header"><span class="card-title"><i class="fas fa-ban"></i> Banned Users</span></div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>User</th><th>UID</th><th>Reason</th><th>Actions</th></tr></thead>
+                            <tbody id="bannedBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================================================
+            PAGE: ALL TASKS
+            =================================================== -->
+            <div class="page" id="page-all-tasks">
+                <div class="glass-card">
+                    <div class="card-header"><span class="card-title"><i class="fas fa-tasks"></i> All Tasks</span></div>
+                    <div class="tabs" id="taskTabs">
+                        <button class="tab active" data-status="all">All</button>
+                        <button class="tab" data-status="active">Active</button>
+                        <button class="tab" data-status="completed">Completed</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Task</th><th>Creator</th><th>Reward</th><th>Progress</th><th>Status</th><th>Actions</th></tr></thead>
+                            <tbody id="allTasksBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================================================
+            PAGE: USER TASKS
+            =================================================== -->
+            <div class="page" id="page-user-tasks">
+                <div class="glass-card">
+                    <div class="card-header">
+                        <span class="card-title"><i class="fas fa-list-check"></i> User Tasks</span>
+                        <button class="btn btn-sm btn-primary" onclick="refreshUserTasks()"><i class="fas fa-sync"></i></button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Task</th><th>Creator</th><th>Progress</th><th>Status</th><th>Actions</th></tr></thead>
+                            <tbody id="userTasksBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================================================
+            PAGE: TASK PROOFS
+            =================================================== -->
+            <div class="page" id="page-task-proofs">
+                <div class="glass-card">
+                    <div class="card-header"><span class="card-title"><i class="fas fa-image"></i> Task Proofs</span></div>
+                    <div class="tabs" id="proofTabs">
+                        <button class="tab active" data-status="pending">Pending <span class="tab-count" id="proofPendingCount">0</span></button>
+                        <button class="tab" data-status="approved">Approved</button>
+                        <button class="tab" data-status="rejected">Rejected</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>User</th><th>Task</th><th>Reward</th><th>Submitted</th><th>Actions</th></tr></thead>
+                            <tbody id="proofBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================================================
+            PAGE: TASK CATEGORIES
+            =================================================== -->
+            <div class="page" id="page-task-categories">
+                <div class="glass-card">
+                    <div class="card-header"><span class="card-title"><i class="fas fa-tags"></i> Task Categories</span></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Name</label><input class="form-control" id="catName" placeholder="e.g. Sign Up" /></div>
+                        <div class="form-group"><label>Icon</label><input class="form-control" id="catIcon" value="📌" maxlength="2" /></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Reward</label><input class="form-control" id="catReward" type="number" placeholder="20" /></div>
+                        <div class="form-group"><label>Max Users</label><input class="form-control" id="catMaxUsers" type="number" placeholder="20" /></div>
+                    </div>
+                    <button class="btn btn-gold" onclick="addTaskCategory()"><i class="fas fa-plus"></i> Add</button>
+                    <div class="mt-12" id="categoriesList"></div>
+                </div>
+            </div>
+
+            <!-- ===================================================
+            PAGE: TASK SETTINGS
+            =================================================== -->
+            <div class="page" id="page-task-settings">
+                <div class="glass-card">
+                    <div class="card-header"><span class="card-title"><i class="fas fa-sliders-h"></i> Task Settings</span></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Free - Tasks to Unlock</label><input class="form-control" id="tsFreeUnlock" type="number" /></div>
+                        <div class="form-group"><label>Premium - Tasks to Unlock</label><input class="form-control" id="tsPremUnlock" type="number" /></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Free - Max Create/Day</label><input class="form-control" id="tsFreeMaxCreate" type="number" /></div>
+                        <div class="form-group"><label>Premium - Max Create/Day</label><input class="form-control" id="tsPremMaxCreate" type="number" /></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Free - Max Daily Tasks</label><input class="form-control" id="tsFreeDaily" type="number" /></div>
+                        <div class="form-group"><label>Premium - Max Daily Tasks</label><input class="form-control" id="tsPremDaily" type="number" /></div>
+                    </div>
+                    <button class="btn btn-gold" onclick="saveTaskSettings()"><i class="fas fa-save"></i> Save</button>
+                </div>
+            </div>
+
+            <!-- ===================================================
+            PAGE: CAMPAIGNS
+            =================================================== -->
+            <div class="page" id="page-campaigns">
+                <div class="glass-card">
+                    <div class="card-header"><span class="card-title"><i class="fas fa-bullhorn"></i> Campaigns</span></div>
+                    <div class="tabs" id="campaignTabs">
+                        <button class="tab active" data-status="all">All</button>
+                        <button class="tab" data-status="running">Active</button>
+                        <button class="tab" data-status="completed">Completed</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Creator</th><th>URL</th><th>Views</th><th>Status</th><th>Actions</th></tr></thead>
+                            <tbody id="campaignBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================================================
+            PAGE: PREMIUM PACKAGES
+            =================================================== -->
+            <div class="page" id="page-premium-packages">
+                <div class="glass-card">
+                    <div class="card-header"><span class="card-title"><i class="fas fa-crown"></i> Premium Packages</span></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Name</label><input class="form-control" id="pkgName" placeholder="Gold" /></div>
+                        <div class="form-group"><label>Price</label><input class="form-control" id="pkgPrice" type="number" placeholder="1000" /></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Days</label><input class="form-control" id="pkgDays" type="number" placeholder="30" /></div>
+                        <div class="form-group"><label>Features</label><input class="form-control" id="pkgFeatures" placeholder="Features" /></div>
+                    </div>
+                    <button class="btn btn-gold" onclick="addPremiumPackage()"><i class="fas fa-plus"></i> Add</button>
+                    <div class="mt-12" id="packagesList"></div>
+                </div>
+            </div>
+
+            <!-- ===================================================
+            PAGE: PREMIUM REQUESTS
+            =================================================== -->
+            <div class="page" id="page-premium-requests">
+                <div class="glass-card">
+                    <div class="card-header"><span class="card-title"><i class="fas fa-gem"></i> Premium Requests</span></div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>User</th><th>Package</th><th>Price</th><th>Method</th><th>Actions</th></tr></thead>
+                            <tbody id="premReqBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================================================
+            PAGE: ENGINE
+            =================================================== -->
+            <div class="page" id="page-engine">
+                <div class="glass-card">
+                    <div class="card-header"><span class="card-title"><i class="fas fa-rocket"></i> Admin Engine</span></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Add URL</label><input class="form-control" id="engUrl" placeholder="https://example.com" /></div>
+                        <div class="form-group" style="display:flex;align-items:flex-end;"><button class="btn btn-gold" onclick="addEngineLink()"><i class="fas fa-plus"></i> Add</button></div>
+                    </div>
+                    <div class="table-wrap mt-8">
+                        <table>
+                            <thead><tr><th>URL</th><th>Views</th><th>Actions</th></tr></thead>
+                            <tbody id="engineBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================================================
+            PAGE: SETTINGS
+            =================================================== -->
+            <div class="page" id="page-settings">
+                <div class="glass-card">
+                    <div class="card-header"><span class="card-title"><i class="fas fa-cog"></i> Settings</span></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>App Name</label><input class="form-control" id="sAppName" /></div>
+                        <div class="form-group"><label>Referral %</label><input class="form-control" id="sRefComm" type="number" /></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Bot Token</label><input class="form-control" id="sTgToken" /></div>
+                        <div class="form-group"><label>Chat ID</label><input class="form-control" id="sTgChat" /></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>bKash</label><input class="form-control" id="sBkash" /></div>
+                        <div class="form-group"><label>Nagad</label><input class="form-control" id="sNagad" /></div>
+                    </div>
+                    <button class="btn btn-gold" onclick="saveSettings()"><i class="fas fa-save"></i> Save</button>
+                </div>
+            </div>
+
+            <!-- ===================================================
+            PAGE: AUDIT LOG
+            =================================================== -->
+            <div class="page" id="page-audit-log">
+                <div class="glass-card">
+                    <div class="card-header"><span class="card-title"><i class="fas fa-clipboard-list"></i> Audit Log</span></div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Admin</th><th>Action</th><th>Target</th><th>Time</th></tr></thead>
+                            <tbody id="auditBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================================================
+            PAGE: ERROR LOG - NEW
+            =================================================== -->
+            <div class="page" id="page-error-log">
+                <div class="glass-card">
+                    <div class="card-header">
+                        <span class="card-title"><i class="fas fa-bug"></i> Error Log</span>
+                        <button class="btn btn-sm btn-danger" onclick="clearErrors()"><i class="fas fa-trash"></i> Clear All</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Type</th><th>Error</th><th>Related</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead>
+                            <tbody id="errorBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /page-content -->
+    </main>
+
+    <!-- ===================================================
+    MODAL
+    =================================================== -->
+    <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this) closeModal()">
+        <div class="modal-box" id="modalBox">
+            <div class="modal-header">
+                <h2 id="modalTitle">Details</h2>
+                <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- ===================================================
+    CLEAR DATABASE CONFIRM MODAL
+    =================================================== -->
+    <div class="modal-overlay" id="clearModal" onclick="if(event.target===this) closeClearModal()">
+        <div class="modal-box" id="clearModalBox">
+            <div class="modal-header">
+                <h2 style="color:var(--danger);"><i class="fas fa-exclamation-triangle"></i> Clear Temporary Data?</h2>
+                <button class="modal-close" onclick="closeClearModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="clearModalBody">
+                <p style="color:var(--text-secondary);margin-bottom:16px;">This will remove all temporary operational data while preserving user accounts and settings.</p>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+                    <div style="background:rgba(239,68,68,0.08);padding:12px;border-radius:8px;border:1px solid rgba(239,68,68,0.15);">
+                        <h4 style="color:var(--danger);font-size:0.75rem;margin-bottom:6px;"><i class="fas fa-trash"></i> Will Be Deleted</h4>
+                        <div class="delete-list-item"><span class="icon">✕</span> Tasks</div>
+                        <div class="delete-list-item"><span class="icon">✕</span> Task Submissions</div>
+                        <div class="delete-list-item"><span class="icon">✕</span> Campaigns</div>
+                        <div class="delete-list-item"><span class="icon">✕</span> Engine Activity</div>
+                        <div class="delete-list-item"><span class="icon">✕</span> Temporary Logs</div>
+                    </div>
+                    <div style="background:rgba(16,185,129,0.08);padding:12px;border-radius:8px;border:1px solid rgba(16,185,129,0.15);">
+                        <h4 style="color:var(--success);font-size:0.75rem;margin-bottom:6px;"><i class="fas fa-check"></i> Will Be Preserved</h4>
+                        <div class="delete-list-item"><span class="icon-green">✓</span> User Accounts</div>
+                        <div class="delete-list-item"><span class="icon-green">✓</span> Balances</div>
+                        <div class="delete-list-item"><span class="icon-green">✓</span> Premium Status</div>
+                        <div class="delete-list-item"><span class="icon-green">✓</span> Premium Requests</div>
+                        <div class="delete-list-item"><span class="icon-green">✓</span> Task Categories</div>
+                        <div class="delete-list-item"><span class="icon-green">✓</span> Admin Settings</div>
+                    </div>
+                </div>
+                <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+                    <button class="btn btn-outline" onclick="closeClearModal()">Cancel</button>
+                    <button class="btn btn-danger" id="confirmClearBtn" onclick="executeClear()"><i class="fas fa-trash-alt"></i> Clear Temporary Data</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================
+    TOAST CONTAINER
+    =================================================== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ===================================================
+    FIREBASE
+    =================================================== -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+        // ===================================================
+        // FIREBASE CONFIG
+        // ===================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyA5mGwq4XKXAsZOGBLiVmZxkqUsExX51rM",
+            authDomain: "up-work-b2aa9.firebaseapp.com",
+            databaseURL: "https://up-work-b2aa9-default-rtdb.firebaseio.com",
+            projectId: "up-work-b2aa9",
+            storageBucket: "up-work-b2aa9.firebasestorage.app",
+            messagingSenderId: "760180623924",
+            appId: "1:760180623924:web:dc5914223eade2fa399861"
+        };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // ===================================================
+        // STATE
+        // ===================================================
+        let allUsers = [];
+        let filteredUsers = [];
+        let userPage = 0;
+        const USER_PAGE_SIZE = 15;
+        let errors = [];
+
+        // ===================================================
+        // UTILITY
+        // ===================================================
+        function formatDate(ts) { return ts ? new Date(ts).toLocaleString() : 'N/A'; }
+        function formatDateShort(ts) { return ts ? new Date(ts).toLocaleDateString() : 'N/A'; }
+        function formatCurrency(v) { return Number(v).toFixed(0); }
+        function daysBetween(ts) {
+            if (!ts) return 999;
+            return Math.ceil((ts - Date.now()) / (24 * 60 * 60 * 1000));
+        }
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>"]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                if (m === '"') return '&quot;';
+                return m;
+            });
+        }
+
+        function toast(msg, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const t = document.createElement('div');
+            t.className = 'toast toast-' + type;
+            const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', warning: 'fa-exclamation-triangle', info: 'fa-info-circle' };
+            t.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i> ${escapeHtml(msg)}`;
+            container.appendChild(t);
+            setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateY(20px)'; setTimeout(() => t.remove(), 400); }, 3500);
+        }
+
+        function confirmAction(msg, cb) {
+            const overlay = document.getElementById('modalOverlay');
+            const body = document.getElementById('modalBody');
+            document.getElementById('modalTitle').textContent = '⚠️ Confirm';
+            body.innerHTML = `
+                <p style="margin-bottom:16px;color:var(--text-secondary);font-size:0.9rem;">${escapeHtml(msg)}</p>
+                <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+                    <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                    <button class="btn btn-danger" id="confirmBtn">Confirm</button>
+                </div>
+            `;
+            overlay.classList.add('show');
+            document.getElementById('confirmBtn').onclick = () => { closeModal(); cb(); };
+        }
+
+        function closeModal() { document.getElementById('modalOverlay').classList.remove('show'); }
+        function openModal(title, html) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalBody').innerHTML = html;
+            document.getElementById('modalOverlay').classList.add('show');
+        }
+
+        function closeClearModal() { document.getElementById('clearModal').classList.remove('show'); }
+        function showClearModal() { document.getElementById('clearModal').classList.add('show'); }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('show');
+            overlay.classList.toggle('show');
+        }
+
+        // Close sidebar on outside click (mobile)
+        document.addEventListener('click', function(e) {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (window.innerWidth <= 768 && sidebar.classList.contains('show')) {
+                if (!sidebar.contains(e.target) && e.target !== document.querySelector('.menu-toggle')) {
+                    sidebar.classList.remove('show');
+                    overlay.classList.remove('show');
+                }
+            }
+        });
+
+        // ===================================================
+        // NAVIGATION
+        // ===================================================
+        document.querySelectorAll('.sidebar-nav .nav-item[data-page]').forEach(el => {
+            el.addEventListener('click', function(e) {
+                const page = this.dataset.page;
+                document.querySelectorAll('.sidebar-nav .nav-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                const target = document.getElementById('page-' + page);
+                if (target) target.classList.add('active');
+                const titles = {
+                    'dashboard': 'Dashboard',
+                    'users': 'All Users',
+                    'premium-users': 'Premium Users',
+                    'free-users': 'Free Users',
+                    'premium-history': 'Premium History',
+                    'expiring-premium': 'Expiring Premium',
+                    'duplicate-ip': 'Duplicate IP',
+                    'duplicate-device': 'Duplicate Device',
+                    'suspicious': 'Suspicious Users',
+                    'banned': 'Banned Users',
+                    'all-tasks': 'All Tasks',
+                    'user-tasks': 'User Tasks',
+                    'task-proofs': 'Task Proofs',
+                    'task-categories': 'Task Categories',
+                    'task-settings': 'Task Settings',
+                    'campaigns': 'Campaigns',
+                    'premium-packages': 'Premium Packages',
+                    'premium-requests': 'Premium Requests',
+                    'engine': 'Admin Engine',
+                    'settings': 'Settings',
+                    'audit-log': 'Audit Log',
+                    'error-log': 'Error Log'
+                };
+                document.getElementById('pageTitle').textContent = titles[page] || page;
+                if (window.innerWidth <= 768) toggleSidebar();
+            });
+        });
+
+        // ===================================================
+        // HEADER TIME
+        // ===================================================
+        setInterval(() => {
+            document.getElementById('headerTime').textContent = new Date().toLocaleTimeString();
+        }, 30000);
+        document.getElementById('headerTime').textContent = new Date().toLocaleTimeString();
+
+        // ===================================================
+        // STORAGE USAGE - RESTORED
+        // ===================================================
+        async function calculateStorageUsage() {
+            try {
+                const snap = await db.ref('/').once('value');
+                const data = snap.val();
+                const jsonStr = JSON.stringify(data);
+                const bytes = new Blob([jsonStr]).size;
+                const mb = bytes / (1024 * 1024);
+                const totalMB = 10240; // 10 GB
+                const usedMB = Math.round(mb * 100) / 100;
+                const freeMB = Math.round((totalMB - usedMB) * 100) / 100;
+                const percent = Math.min((usedMB / totalMB) * 100, 100);
+
+                document.getElementById('storageUsed').textContent = usedMB.toFixed(2) + ' MB';
+                document.getElementById('storageTotal').textContent = totalMB + ' MB';
+                document.getElementById('storageRemaining').textContent = freeMB.toFixed(2) + ' MB';
+                document.getElementById('storageFill').style.width = percent + '%';
+                document.getElementById('storagePercent').textContent = percent.toFixed(1) + '%';
+
+                // Checkpoints
+                const gb1 = usedMB / 1024;
+                const gb10 = usedMB / 1024;
+                document.getElementById('storageCheckpoints').textContent =
+                    `1 GB: ${gb1.toFixed(2)} GB | 10 GB: ${gb10.toFixed(2)} GB`;
+
+                const statusEl = document.getElementById('storageStatus');
+                if (percent > 90) {
+                    statusEl.textContent = '🔴 Almost Full';
+                    statusEl.className = 'badge badge-red';
+                } else if (percent > 70) {
+                    statusEl.textContent = '🟡 Getting Full';
+                    statusEl.className = 'badge badge-orange';
+                } else {
+                    statusEl.textContent = '✅ Healthy';
+                    statusEl.className = 'badge badge-green';
+                }
+            } catch (e) {
+                document.getElementById('storageUsed').textContent = '--';
+                document.getElementById('storageTotal').textContent = '--';
+                document.getElementById('storageRemaining').textContent = '--';
+                document.getElementById('storagePercent').textContent = '0%';
+                document.getElementById('storageStatus').textContent = '❌ Usage data unavailable';
+                document.getElementById('storageStatus').className = 'badge badge-red';
+                logError('storage_calc', e.message, 'Dashboard', null);
+            }
+        }
+
+        // ===================================================
+        // ERROR LOG SYSTEM
+        // ===================================================
+        function logError(type, message, feature, uid = null) {
+            const error = {
+                id: Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+                type: type,
+                message: message,
+                feature: feature || 'Unknown',
+                uid: uid,
+                timestamp: Date.now(),
+                status: 'unresolved'
+            };
+            db.ref('error_log').push(error);
+            updateErrorBadge();
+        }
+
+        function loadErrors() {
+            db.ref('error_log').orderByChild('timestamp').limitToLast(100).on('value', snap => {
+                const tbody = document.getElementById('errorBody');
+                tbody.innerHTML = '';
+                errors = [];
+                if (!snap.exists()) {
+                    tbody.innerHTML =
+                    `<tr><td colspan="6" class="text-center text-muted" style="padding:20px;">No errors logged</td></tr>`;
+                    document.getElementById('errorBadge').textContent = '0';
+                    return;
+                }
+                const items = [];
+                snap.forEach(c => { const e = c.val(); e.key = c.key; items.push(e); });
+                items.reverse();
+                let unresolved = 0;
+                items.forEach(e => {
+                    if (e.status === 'unresolved') unresolved++;
+                    const typeBadge = e.type === 'error' ? '<span class="badge badge-red">🔴 Error</span>' :
+                        e.type === 'warning' ? '<span class="badge badge-orange">🟡 Warning</span>' :
+                        '<span class="badge badge-green">🟢 Resolved</span>';
+                    const statusBadge = e.status === 'resolved' ?
+                        '<span class="badge badge-green">Resolved</span>' :
+                        '<span class="badge badge-red">Unresolved</span>';
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${typeBadge}</td>
+                            <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;font-size:0.7rem;">${escapeHtml(e.message)}</td>
+                            <td style="font-size:0.65rem;">${e.feature || 'Unknown'} ${e.uid ? 'UID: '+escapeHtml(e.uid) : ''}</td>
+                            <td style="font-size:0.6rem;">${formatDate(e.timestamp)}</td>
+                            <td>${statusBadge}</td>
+                            <td>
+                                ${e.status === 'unresolved' ? `
+                                    <button class="btn btn-sm btn-success" onclick="resolveError('${e.key}')"><i class="fas fa-check"></i></button>
+                                ` : ''}
+                                <button class="btn btn-sm btn-primary" onclick="viewError('${e.key}')"><i class="fas fa-eye"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                document.getElementById('errorBadge').textContent = unresolved;
+                if (unresolved > 0) {
+                    document.getElementById('errorBadge').style.display = 'inline';
+                } else {
+                    document.getElementById('errorBadge').style.display = 'none';
+                }
+            });
+        }
+
+        function resolveError(key) {
+            db.ref('error_log/' + key + '/status').set('resolved');
+            toast('Error marked as resolved', 'success');
+        }
+
+        function viewError(key) {
+            db.ref('error_log/' + key).once('value', snap => {
+                const e = snap.val();
+                if (!e) return;
+                let html = `
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:0.8rem;">
+                        <div><b>Type:</b> ${e.type}</div>
+                        <div><b>Status:</b> ${e.status}</div>
+                        <div style="grid-column:span 2;"><b>Message:</b><br><code style="background:var(--bg-primary);padding:8px;display:block;border-radius:4px;font-size:0.75rem;">${escapeHtml(e.message)}</code></div>
+                        <div style="grid-column:span 2;"><b>Feature:</b> ${e.feature || 'Unknown'}</div>
+                        <div style="grid-column:span 2;"><b>User UID:</b> ${e.uid || 'N/A'}</div>
+                        <div style="grid-column:span 2;"><b>Time:</b> ${formatDate(e.timestamp)}</div>
+                    </div>
+                `;
+                openModal('Error Details', html);
+            });
+        }
+
+        function clearErrors() {
+            confirmAction('Clear all error logs?', () => {
+                db.ref('error_log').remove();
+                toast('Error log cleared', 'success');
+            });
+        }
+
+        function updateErrorBadge() {
+            db.ref('error_log').orderByChild('status').equalTo('unresolved').once('value', snap => {
+                const count = snap.numChildren();
+                document.getElementById('errorBadge').textContent = count;
+                document.getElementById('errorBadge').style.display = count > 0 ? 'inline' : 'none';
+            });
+        }
+
+        // ===================================================
+        // CLEAR DATABASE - RESTORED
+        // ===================================================
+        async function executeClear() {
+            const btn = document.getElementById('confirmClearBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Clearing...';
+
+            try {
+                // Delete temporary data only
+                await db.ref('tasks').remove();
+                await db.ref('task_requests').remove();
+                await db.ref('campaigns').remove();
+                await db.ref('config/adminLinks').remove();
+                await db.ref('engine_activity').remove();
+                await db.ref('temp_logs').remove();
+
+                // Preserve: users, premium_requests, config/taskCategories, config/premiumPackages, config/*
+
+                toast('✅ Temporary data cleared successfully!', 'success');
+                closeClearModal();
+
+                // Refresh everything
+                setTimeout(() => {
+                    loadDashboard();
+                    loadCampaigns();
+                    loadUserTasks();
+                    loadAllTasks();
+                    loadTaskProofs();
+                    calculateStorageUsage();
+                }, 500);
+
+            } catch (e) {
+                toast('❌ Error clearing: ' + e.message, 'error');
+                logError('clear_db', e.message, 'Database Clear');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Clear Temporary Data';
+            }
+        }
+
+        // ===================================================
+        // DASHBOARD
+        // ===================================================
+        function loadDashboard() {
+            db.ref('users').on('value', snap => {
+                const users = snap.val() || {};
+                const keys = Object.keys(users);
+                let total = keys.length,
+                    free = 0,
+                    premium = 0,
+                    banned = 0,
+                    online = 0;
+                const today = new Date().toISOString().slice(0, 10);
+
+                keys.forEach(key => {
+                    const u = users[key];
+                    if (u.isPremium) premium++;
+                    else free++;
+                    if (u.isBanned) banned++;
+                    if (u.lastActive === today) online++;
+                });
+
+                document.getElementById('dashStats').innerHTML = `
+                    <div class="stat-card stat-blue"><div class="stat-label">Total Users</div><div class="stat-value">${total}</div></div>
+                    <div class="stat-card stat-green"><div class="stat-label">Online Today</div><div class="stat-value">${online}</div></div>
+                    <div class="stat-card stat-gold"><div class="stat-label">Premium</div><div class="stat-value">${premium}</div></div>
+                    <div class="stat-card"><div class="stat-label">Free</div><div class="stat-value">${free}</div></div>
+                    <div class="stat-card stat-red"><div class="stat-label">Banned</div><div class="stat-value">${banned}</div></div>
+                `;
+
+                // Premium stats
+                let activePrem = 0,
+                    expiredPrem = 0;
+                keys.forEach(key => {
+                    const u = users[key];
+                    if (u.isPremium && u.premiumExpiry) {
+                        if (Date.now() < u.premiumExpiry) activePrem++;
+                        else expiredPrem++;
+                    }
+                });
+                document.getElementById('dashStats2').innerHTML = `
+                    <div class="stat-card stat-gold"><div class="stat-label">Active Premium</div><div class="stat-value">${activePrem}</div></div>
+                    <div class="stat-card stat-red"><div class="stat-label">Expired Premium</div><div class="stat-value">${expiredPrem}</div></div>
+                `;
+            });
+
+            calculateStorageUsage();
+        }
+
+        // ===================================================
+        // USERS
+        // ===================================================
+        function loadUsers() {
+            db.ref('users').on('value', snap => {
+                allUsers = [];
+                if (snap.exists()) {
+                    snap.forEach(c => { const u = c.val();
+                        u.key = c.key;
+                        allUsers.push(u); });
+                }
+                filteredUsers = [...allUsers];
+                renderUserTable();
+                renderPremiumUsers();
+                renderFreeUsers();
+                renderBannedUsers();
+                renderSuspiciousUsers();
+                renderDuplicateIPs();
+                renderDuplicateDevices();
+                renderPremiumHistory();
+                renderExpiringPremium();
+                renderAllTasks();
+                renderUserTasks();
+                renderTaskProofs();
+                renderCampaigns();
+                renderPremiumRequests();
+                renderEngineLinks();
+                updateBadges();
+            });
+        }
+
+        function renderUserTable() {
+            const tbody = document.getElementById('userTableBody');
+            const start = userPage * USER_PAGE_SIZE;
+            const end = Math.min(start + USER_PAGE_SIZE, filteredUsers.length);
+            const pageData = filteredUsers.slice(start, end);
+            tbody.innerHTML = '';
+            document.getElementById('userCountLabel').textContent = filteredUsers.length + ' users';
+
+            if (pageData.length === 0) {
+                tbody.innerHTML =
+                    `<tr><td colspan="6" class="text-center text-muted" style="padding:24px;">No users</td></tr>`;
+                document.getElementById('userPaginationInfo').textContent = '';
+                return;
+            }
+            document.getElementById('userPaginationInfo').textContent = `${start+1}-${end} of ${filteredUsers.length}`;
+
+            pageData.forEach(u => {
+                const name = u.name || 'No Name';
+                const typeBadge = u.isPremium ? '<span class="badge badge-gold">👑 Premium</span>' :
+                    '<span class="badge badge-gray">Free</span>';
+                const statusBadge = u.isBanned ? '<span class="badge badge-red">Banned</span>' :
+                    '<span class="badge badge-green">Active</span>';
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b>${escapeHtml(name)}</b><br><small class="text-muted">${escapeHtml(u.uid || u.key)}</small></td>
+                        <td>${typeBadge}</td>
+                        <td><b style="color:var(--gold);">${formatCurrency(u.points || 0)}</b></td>
+                        <td>${u.tasksCompleted || 0}</td>
+                        <td>${statusBadge}</td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick="viewUser('${u.key}')"><i class="fas fa-eye"></i></button>
+                            <button class="btn btn-sm btn-gold" onclick="togglePremiumUser('${u.key}')"><i class="fas fa-crown"></i></button>
+                            <button class="btn btn-sm ${u.isBanned ? 'btn-success' : 'btn-danger'}" onclick="toggleBanUser('${u.key}')"><i class="fas ${u.isBanned ? 'fa-unlock' : 'fa-ban'}"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function filterUsers() {
+            const search = document.getElementById('userSearch').value.toLowerCase();
+            const filter = document.getElementById('userFilter').value;
+            const sort = document.getElementById('userSort').value;
+            filteredUsers = allUsers.filter(u => {
+                const name = (u.name || '').toLowerCase();
+                const uid = (u.uid || u.key || '').toLowerCase();
+                const match = name.includes(search) || uid.includes(search);
+                if (!match) return false;
+                if (filter === 'free') return !u.isPremium;
+                if (filter === 'premium') return u.isPremium;
+                if (filter === 'banned') return u.isBanned;
+                return true;
+            });
+            if (sort === 'balance') filteredUsers.sort((a, b) => (b.points || 0) - (a.points || 0));
+            else if (sort === 'tasks') filteredUsers.sort((a, b) => (b.tasksCompleted || 0) - (a.tasksCompleted || 0));
+            else filteredUsers.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            userPage = 0;
+            renderUserTable();
+        }
+
+        function prevUserPage() { if (userPage > 0) { userPage--;
+                renderUserTable(); } }
+
+        function nextUserPage() { if ((userPage + 1) * USER_PAGE_SIZE < filteredUsers.length) { userPage++;
+                renderUserTable(); } }
+
+        // ===================================================
+        // PREMIUM USERS
+        // ===================================================
+        function renderPremiumUsers() {
+            const tbody = document.getElementById('premiumTableBody');
+            const search = (document.getElementById('premiumSearch')?.value || '').toLowerCase();
+            const filter = document.getElementById('premiumFilter')?.value || 'all';
+            const prem = allUsers.filter(u => u.isPremium);
+            const filtered = prem.filter(u => {
+                const name = (u.name || '').toLowerCase();
+                const uid = (u.uid || u.key || '').toLowerCase();
+                if (!name.includes(search) && !uid.includes(search)) return false;
+                if (filter === 'active') {
+                    if (!u.premiumExpiry || Date.now() > u.premiumExpiry) return false;
+                    return daysBetween(u.premiumExpiry) >= 0;
+                }
+                if (filter === 'expiring') {
+                    if (!u.premiumExpiry) return false;
+                    const d = daysBetween(u.premiumExpiry);
+                    return d >= 0 && d <= 7;
+                }
+                if (filter === 'expired') {
+                    if (!u.premiumExpiry) return true;
+                    return Date.now() > u.premiumExpiry;
+                }
+                return true;
+            });
+            tbody.innerHTML = '';
+            if (filtered.length === 0) {
+                tbody.innerHTML =
+                    `<tr><td colspan="6" class="text-center text-muted" style="padding:20px;">No premium users</td></tr>`;
+                return;
+            }
+            filtered.forEach(u => {
+                const expiry = u.premiumExpiry || 0;
+                const d = daysBetween(expiry);
+                let status = '🟢 Active',
+                    statusClass = 'badge-green';
+                if (expiry && Date.now() > expiry) { status = '🔴 Expired';
+                    statusClass = 'badge-red'; } else if (d <= 3) { status = '🟡 Expiring';
+                    statusClass = 'badge-orange'; }
+                const name = u.name || 'No Name';
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b>${escapeHtml(name)}</b><br><small class="text-muted">${escapeHtml(u.uid || u.key)}</small></td>
+                        <td><span class="badge badge-gold">${escapeHtml(u.premiumPackage || 'Premium')}</span></td>
+                        <td>${expiry ? formatDateShort(expiry) : 'N/A'}</td>
+                        <td class="${d < 0 ? 'text-red' : d <= 3 ? 'text-gold' : 'text-green'}">${d < 0 ? 'Expired' : d + 'd'}</td>
+                        <td><span class="badge ${statusClass}">${status}</span></td>
+                        <td><button class="btn btn-sm btn-primary" onclick="viewUser('${u.key}')"><i class="fas fa-eye"></i></button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        // ===================================================
+        // FREE USERS
+        // ===================================================
+        function renderFreeUsers() {
+            const tbody = document.getElementById('freeTableBody');
+            const search = (document.getElementById('freeSearch')?.value || '').toLowerCase();
+            const free = allUsers.filter(u => !u.isPremium);
+            const filtered = free.filter(u => {
+                const name = (u.name || '').toLowerCase();
+                const uid = (u.uid || u.key || '').toLowerCase();
+                return name.includes(search) || uid.includes(search);
+            });
+            tbody.innerHTML = '';
+            if (filtered.length === 0) {
+                tbody.innerHTML =
+                    `<tr><td colspan="5" class="text-center text-muted" style="padding:20px;">No free users</td></tr>`;
+                return;
+            }
+            filtered.forEach(u => {
+                const name = u.name || 'No Name';
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b>${escapeHtml(name)}</b><br><small class="text-muted">${escapeHtml(u.uid || u.key)}</small></td>
+                        <td><b style="color:var(--gold);">${formatCurrency(u.points || 0)}</b></td>
+                        <td>${u.tasksCompleted || 0}</td>
+                        <td>${u.lastActive || 'N/A'}</td>
+                        <td><button class="btn btn-sm btn-primary" onclick="viewUser('${u.key}')"><i class="fas fa-eye"></i></button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        // ===================================================
+        // BANNED USERS
+        // ===================================================
+        function renderBannedUsers() {
+            const tbody = document.getElementById('bannedBody');
+            const banned = allUsers.filter(u => u.isBanned);
+            tbody.innerHTML = '';
+            if (banned.length === 0) {
+                tbody.innerHTML =
+                    `<tr><td colspan="4" class="text-center text-muted" style="padding:20px;">No banned users</td></tr>`;
+                return;
+            }
+            banned.forEach(u => {
+                const name = u.name || 'No Name';
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b>${escapeHtml(name)}</b></td>
+                        <td>${escapeHtml(u.uid || u.key)}</td>
+                        <td>${u.banReason || 'No reason'}</td>
+                        <td><button class="btn btn-sm btn-success" onclick="toggleBanUser('${u.key}')"><i class="fas fa-unlock"></i></button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        // ===================================================
+        // SUSPICIOUS USERS
+        // ===================================================
+        function renderSuspiciousUsers() {
+            const tbody = document.getElementById('suspiciousBody');
+            const susp = allUsers.filter(u => (u.violations || 0) >= 3);
+            tbody.innerHTML = '';
+            if (susp.length === 0) {
+                tbody.innerHTML =
+                    `<tr><td colspan="4" class="text-center text-muted" style="padding:20px;">No suspicious users</td></tr>`;
+                return;
+            }
+            susp.forEach(u => {
+                const v = u.violations || 0;
+                let risk = '🟢 Low',
+                    cls = 'risk-low';
+                if (v >= 5) { risk = '🔴 Very High';
+                    cls = 'risk-critical'; } else if (v >= 4) { risk = '🟠 High';
+                    cls = 'risk-high'; } else if (v >= 3) { risk = '🟡 Medium';
+                    cls = 'risk-medium'; }
+                const name = u.name || 'No Name';
+                const signals = [];
+                if (u.violations > 0) signals.push(v + ' warnings');
+                if (u.isBanned) signals.push('Banned');
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b>${escapeHtml(name)}</b><br><small class="text-muted">${escapeHtml(u.uid || u.key)}</small></td>
+                        <td class="${cls}">${risk}</td>
+                        <td>${signals.join(', ') || 'None'}</td>
+                        <td><button class="btn btn-sm btn-primary" onclick="viewUser('${u.key}')"><i class="fas fa-eye"></i></button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        // ===================================================
+        // DUPLICATE IP / DEVICE
+        // ===================================================
+        function renderDuplicateIPs() {
+            const container = document.getElementById('duplicateIPList');
+            const ipMap = {};
+            allUsers.forEach(u => {
+                const ip = u.ipAddress || 'Unknown';
+                if (!ipMap[ip]) ipMap[ip] = [];
+                ipMap[ip].push(u);
+            });
+            let html = '';
+            let count = 0;
+            Object.keys(ipMap).forEach(ip => {
+                if (ipMap[ip].length > 1 && ip !== 'Unknown') {
+                    count++;
+                    html += `
+                        <div class="glass-card" style="padding:12px;margin-bottom:10px;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                                <div><b style="color:var(--gold);">🌐 ${escapeHtml(ip)}</b> <span class="badge badge-gold">${ipMap[ip].length}</span></div>
+                                <button class="btn btn-sm btn-primary" onclick="viewIPUsers('${ip}')"><i class="fas fa-eye"></i></button>
+                            </div>
+                            <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;">
+                                ${ipMap[ip].map(u => `
+                                    <span class="badge badge-gray" style="cursor:pointer;" onclick="viewUser('${u.key}')">
+                                        ${escapeHtml(u.name || 'No Name')} ${u.isPremium ? '👑' : ''}
+                                    </span>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            container.innerHTML = html || `<div class="empty-state"><i class="fas fa-check-circle"></i><h3>No Duplicate IPs</h3></div>`;
+        }
+
+        function viewIPUsers(ip) {
+            const users = allUsers.filter(u => u.ipAddress === ip);
+            let html = `<h4 style="margin-bottom:10px;">IP: ${escapeHtml(ip)}</h4>`;
+            users.forEach(u => {
+                html += `
+                    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border-color);font-size:0.78rem;">
+                        <span><b>${escapeHtml(u.name || 'No Name')}</b> (${escapeHtml(u.uid || u.key)})</span>
+                        <button class="btn btn-sm btn-primary" onclick="viewUser('${u.key}')">View</button>
+                    </div>
+                `;
+            });
+            openModal('Duplicate IP', html);
+        }
+
+        function renderDuplicateDevices() {
+            const container = document.getElementById('duplicateDeviceList');
+            const devMap = {};
+            allUsers.forEach(u => {
+                const dev = u.deviceId || 'Unknown';
+                if (!devMap[dev]) devMap[dev] = [];
+                devMap[dev].push(u);
+            });
+            let html = '';
+            let count = 0;
+            Object.keys(devMap).forEach(dev => {
+                if (devMap[dev].length > 1 && dev !== 'Unknown') {
+                    count++;
+                    html += `
+                        <div class="glass-card" style="padding:12px;margin-bottom:10px;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                                <div><b style="color:var(--gold);">📱 ${escapeHtml(dev.substring(0, 16))}...</b> <span class="badge badge-gold">${devMap[dev].length}</span></div>
+                                <button class="btn btn-sm btn-primary" onclick="viewDeviceUsers('${dev}')"><i class="fas fa-eye"></i></button>
+                            </div>
+                            <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;">
+                                ${devMap[dev].map(u => `
+                                    <span class="badge badge-gray" style="cursor:pointer;" onclick="viewUser('${u.key}')">
+                                        ${escapeHtml(u.name || 'No Name')} ${u.isPremium ? '👑' : ''}
+                                    </span>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            container.innerHTML = html ||
+                `<div class="empty-state"><i class="fas fa-check-circle"></i><h3>No Duplicate Devices</h3></div>`;
+        }
+
+        function viewDeviceUsers(dev) {
+            const users = allUsers.filter(u => u.deviceId === dev);
+            let html = `<h4 style="margin-bottom:10px;">Device: ${escapeHtml(dev.substring(0, 30))}...</h4>`;
+            users.forEach(u => {
+                html += `
+                    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border-color);font-size:0.78rem;">
+                        <span><b>${escapeHtml(u.name || 'No Name')}</b> (${escapeHtml(u.uid || u.key)})</span>
+                        <button class="btn btn-sm btn-primary" onclick="viewUser('${u.key}')">View</button>
+                    </div>
+                `;
+            });
+            openModal('Duplicate Device', html);
+        }
+
+        // ===================================================
+        // PREMIUM HISTORY
+        // ===================================================
+        function renderPremiumHistory() {
+            const tbody = document.getElementById('premHistoryBody');
+            const prem = allUsers.filter(u => u.isPremium || u.premiumPackage);
+            tbody.innerHTML = '';
+            if (prem.length === 0) {
+                tbody.innerHTML =
+                    `<tr><td colspan="6" class="text-center text-muted" style="padding:20px;">No premium history</td></tr>`;
+                return;
+            }
+            let totalSales = 0,
+                active = 0,
+                expired = 0;
+            prem.forEach(u => {
+                const expiry = u.premiumExpiry || 0;
+                const isActive = expiry > Date.now();
+                if (isActive) active++;
+                else expired++;
+                totalSales += (u.premiumPrice || 0);
+                const name = u.name || 'No Name';
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b>${escapeHtml(name)}</b><br><small class="text-muted">${escapeHtml(u.uid || u.key)}</small></td>
+                        <td><span class="badge badge-gold">${escapeHtml(u.premiumPackage || 'Premium')}</span></td>
+                        <td>${formatCurrency(u.premiumPrice || 0)}</td>
+                        <td>${u.premiumStartDate ? formatDateShort(u.premiumStartDate) : 'N/A'}</td>
+                        <td>${expiry ? formatDateShort(expiry) : 'N/A'}</td>
+                        <td><span class="badge ${isActive ? 'badge-green' : 'badge-red'}">${isActive ? 'Active' : 'Expired'}</span></td>
+                    </tr>
+                `;
+            });
+            document.getElementById('premHistoryStats').innerHTML = `
+                <div class="stat-card stat-gold"><div class="stat-label">Total Sales</div><div class="stat-value">${formatCurrency(totalSales)}</div></div>
+                <div class="stat-card stat-green"><div class="stat-label">Active</div><div class="stat-value">${active}</div></div>
+                <div class="stat-card stat-red"><div class="stat-label">Expired</div><div class="stat-value">${expired}</div></div>
+                <div class="stat-card stat-blue"><div class="stat-label">Total Premium</div><div class="stat-value">${prem.length}</div></div>
+            `;
+        }
+
+        // ===================================================
+        // EXPIRING PREMIUM
+        // ===================================================
+        function renderExpiringPremium() {
+            const tbody = document.getElementById('expiryBody');
+            const activeTab = document.querySelector('#expiryTabs .tab.active');
+            const days = parseInt(activeTab?.dataset?.days || '0');
+            const prem = allUsers.filter(u => u.isPremium && u.premiumExpiry);
+            let filtered;
+            if (days === -1) {
+                filtered = prem.filter(u => Date.now() > u.premiumExpiry);
+            } else {
+                filtered = prem.filter(u => {
+                    const d = daysBetween(u.premiumExpiry);
+                    return d >= 0 && d <= days;
+                });
+            }
+            tbody.innerHTML = '';
+            if (filtered.length === 0) {
+                tbody.innerHTML =
+                    `<tr><td colspan="5" class="text-center text-muted" style="padding:20px;">No users found</td></tr>`;
+                return;
+            }
+            filtered.sort((a, b) => (a.premiumExpiry || 0) - (b.premiumExpiry || 0));
+            filtered.forEach(u => {
+                const d = daysBetween(u.premiumExpiry);
+                const name = u.name || 'No Name';
+                let cls = 'safe',
+                    text = d + 'd';
+                if (d < 0) { cls = 'urgent';
+                    text = 'Expired'; } else if (d === 0) { cls = 'urgent';
+                    text = 'Today!'; } else if (d <= 3) { cls = 'urgent'; } else if (d <= 7) { cls = 'warning'; }
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b>${escapeHtml(name)}</b><br><small class="text-muted">${escapeHtml(u.uid || u.key)}</small></td>
+                        <td><span class="badge badge-gold">${escapeHtml(u.premiumPackage || 'Premium')}</span></td>
+                        <td>${u.premiumExpiry ? formatDate(u.premiumExpiry) : 'N/A'}</td>
+                        <td class="expiry-countdown ${cls}">${text}</td>
+                        <td><button class="btn btn-sm btn-primary" onclick="viewUser('${u.key}')"><i class="fas fa-eye"></i></button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        document.querySelectorAll('#expiryTabs .tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('#expiryTabs .tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                renderExpiringPremium();
+            });
+        });
+
+        // ===================================================
+        // USER ACTIONS
+        // ===================================================
+        function viewUser(key) {
+            const u = allUsers.find(u => u.key === key);
+            if (!u) return toast('User not found', 'error');
+            const expiry = u.premiumExpiry || 0;
+            const isPremium = u.isPremium && expiry > Date.now();
+            const d = daysBetween(expiry);
+            const risk = (u.violations || 0) >= 5 ? '🔴 Very High' :
+                (u.violations || 0) >= 4 ? '🟠 High' :
+                (u.violations || 0) >= 3 ? '🟡 Medium' : '🟢 Low';
+
+            let html = `
+                <div class="user-detail-grid">
+                    <div class="detail-section">
+                        <h4>👤 Account</h4>
+                        <div class="detail-row"><span class="label">Name</span><span class="value">${escapeHtml(u.name || 'No Name')}</span></div>
+                        <div class="detail-row"><span class="label">UID</span><span class="value">${escapeHtml(u.uid || u.key)}</span></div>
+                        <div class="detail-row"><span class="label">Joined</span><span class="value">${u.createdAt ? formatDate(u.createdAt) : 'N/A'}</span></div>
+                        <div class="detail-row"><span class="label">Last Active</span><span class="value">${u.lastActive || 'N/A'}</span></div>
+                        <div class="detail-row"><span class="label">Status</span><span class="value">${u.isBanned ? '<span class="badge badge-red">Banned</span>' : '<span class="badge badge-green">Active</span>'}</span></div>
+                    </div>
+                    <div class="detail-section">
+                        <h4>📱 Device</h4>
+                        <div class="detail-row"><span class="label">IP</span><span class="value">${escapeHtml(u.ipAddress || 'Unknown')}</span></div>
+                        <div class="detail-row"><span class="label">Device</span><span class="value">${escapeHtml(u.deviceId || 'Unknown')}</span></div>
+                    </div>
+                    <div class="detail-section">
+                        <h4>💰 Balance</h4>
+                        <div class="detail-row"><span class="label">Points</span><span class="value" style="color:var(--gold);font-weight:700;">${formatCurrency(u.points || 0)}</span></div>
+                        <div class="detail-row"><span class="label">Referral</span><span class="value">${formatCurrency(u.referralEarnings || 0)}</span></div>
+                    </div>
+                    <div class="detail-section">
+                        <h4>📊 Activity</h4>
+                        <div class="detail-row"><span class="label">Tasks Completed</span><span class="value">${u.tasksCompleted || 0}</span></div>
+                        <div class="detail-row"><span class="label">Tasks Created</span><span class="value">${u.tasksCreated || 0}</span></div>
+                        <div class="detail-row"><span class="label">Campaigns</span><span class="value">${u.campaignsCreated || 0}</span></div>
+                    </div>
+                    <div class="detail-section">
+                        <h4>👑 Premium</h4>
+                        <div class="detail-row"><span class="label">Status</span><span class="value">${isPremium ? '<span class="badge badge-gold">Active</span>' : '<span class="badge badge-gray">Inactive</span>'}</span></div>
+                        <div class="detail-row"><span class="label">Package</span><span class="value">${escapeHtml(u.premiumPackage || 'None')}</span></div>
+                        <div class="detail-row"><span class="label">Expiry</span><span class="value">${expiry ? formatDate(expiry) : 'N/A'} ${d > 0 ? '('+d+'d)' : ''}</span></div>
+                    </div>
+                    <div class="detail-section">
+                        <h4>🛡 Security</h4>
+                        <div class="detail-row"><span class="label">Warnings</span><span class="value">${u.violations || 0}</span></div>
+                        <div class="detail-row"><span class="label">Risk Level</span><span class="value">${risk}</span></div>
+                        <div class="detail-row"><span class="label">Banned</span><span class="value">${u.isBanned ? 'Yes' : 'No'}</span></div>
+                    </div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border-color);">
+                    <button class="btn btn-gold btn-sm" onclick="closeModal();editPoints('${u.key}')"><i class="fas fa-coins"></i> Add Pts</button>
+                    ${isPremium ? `<button class="btn btn-warning btn-sm" onclick="closeModal();extendPremium('${u.key}')"><i class="fas fa-clock"></i> Extend</button>` :
+                                 `<button class="btn btn-gold btn-sm" onclick="closeModal();togglePremiumUser('${u.key}')"><i class="fas fa-crown"></i> Premium</button>`}
+                    ${u.isBanned ? `<button class="btn btn-success btn-sm" onclick="closeModal();toggleBanUser('${u.key}')"><i class="fas fa-unlock"></i> Unban</button>` :
+                                   `<button class="btn btn-danger btn-sm" onclick="closeModal();toggleBanUser('${u.key}')"><i class="fas fa-ban"></i> Ban</button>`}
+                    <button class="btn btn-warning btn-sm" onclick="closeModal();resetWarnings('${u.key}')"><i class="fas fa-undo"></i> Reset</button>
+                </div>
+            `;
+            openModal(`User: ${escapeHtml(u.name || 'No Name')}`, html);
+        }
+
+        function togglePremiumUser(key) {
+            const u = allUsers.find(u => u.key === key);
+            if (!u) return;
+            const newStatus = !u.isPremium;
+            confirmAction(`${newStatus ? 'Activate' : 'Remove'} Premium for ${u.name || u.uid}?`, () => {
+                db.ref(`users/${key}/isPremium`).set(newStatus);
+                if (!newStatus) {
+                    db.ref(`users/${key}/premiumPackage`).remove();
+                    db.ref(`users/${key}/premiumExpiry`).remove();
+                }
+                logAudit('premium_toggle', key, u.name || '', { newStatus });
+                toast(`Premium ${newStatus ? 'Activated' : 'Removed'}`, 'success');
+            });
+        }
+
+        function toggleBanUser(key) {
+            const u = allUsers.find(u => u.key === key);
+            if (!u) return;
+            const newStatus = !u.isBanned;
+            confirmAction(`${newStatus ? 'Ban' : 'Unban'} ${u.name || u.uid}?`, () => {
+                db.ref(`users/${key}/isBanned`).set(newStatus);
+                if (newStatus) {
+                    db.ref(`users/${key}/bannedAt`).set(Date.now());
+                    db.ref(`users/${key}/banReason`).set('Banned by admin');
+                } else {
+                    db.ref(`users/${key}/bannedAt`).remove();
+                    db.ref(`users/${key}/banReason`).remove();
+                }
+                logAudit('ban_toggle', key, u.name || '', { banned: newStatus });
+                toast(`User ${newStatus ? 'Banned' : 'Unbanned'}`, 'success');
+            });
+        }
+
+        function editPoints(key) {
+            const u = allUsers.find(u => u.key === key);
+            if (!u) return;
+            const amt = prompt(`Add/remove points (use -):\nCurrent: ${u.points || 0}`);
+            if (amt === null) return;
+            const val = parseFloat(amt);
+            if (isNaN(val)) return toast('Invalid amount', 'error');
+            db.ref(`users/${key}/points`).set(firebase.database.ServerValue.increment(val));
+            logAudit('points_edit', key, u.name || '', { amount: val });
+            toast(`Points ${val >= 0 ? 'added' : 'removed'}`, 'success');
+        }
+
+        function resetWarnings(key) {
+            const u = allUsers.find(u => u.key === key);
+            if (!u) return;
+            confirmAction(`Reset warnings for ${u.name || u.uid}? (${u.violations||0})`, () => {
+                db.ref(`users/${key}/violations`).set(0);
+                logAudit('warnings_reset', key, u.name || '', {});
+                toast('Warnings reset', 'success');
+            });
+        }
+
+        function extendPremium(key) {
+            const u = allUsers.find(u => u.key === key);
+            if (!u) return;
+            const days = prompt(`Extend by days:\nCurrent: ${u.premiumExpiry ? formatDate(u.premiumExpiry) : 'None'}`);
+            if (!days) return;
+            const d = parseInt(days);
+            if (isNaN(d) || d < 1) return toast('Invalid', 'error');
+            const current = u.premiumExpiry || Date.now();
+            const newExpiry = Math.max(current, Date.now()) + (d * 86400000);
+            db.ref(`users/${key}`).update({
+                isPremium: true,
+                premiumExpiry: newExpiry,
+                premiumStartDate: u.premiumStartDate || Date.now()
+            });
+            logAudit('premium_extend', key, u.name || '', { days: d });
+            toast(`Extended ${d} days`, 'success');
+        }
+
+        // ===================================================
+        // TASK CATEGORIES
+        // ===================================================
+        function loadTaskCategories() {
+            db.ref('config/taskCategories').on('value', snap => {
+                const container = document.getElementById('categoriesList');
+                container.innerHTML = '';
+                if (!snap.exists()) {
+                    container.innerHTML =
+                        `<div class="empty-state"><i class="fas fa-tags"></i><h3>No Categories</h3></div>`;
+                    return;
+                }
+                snap.forEach(c => {
+                    const cat = c.val();
+                    container.innerHTML += `
+                        <div class="glass-card" style="padding:10px;margin-bottom:6px;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
+                                <div style="font-size:0.78rem;">
+                                    <span>${cat.icon || '📌'}</span>
+                                    <b>${escapeHtml(cat.name)}</b>
+                                    <span class="badge badge-gold">💰 ${cat.defaultReward||20}</span>
+                                    <span class="badge badge-blue">👥 ${cat.maxUsers||20}</span>
+                                </div>
+                                <div>
+                                    <button class="btn btn-sm btn-primary" onclick="editCategory('${c.key}')"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteCategory('${c.key}')"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+        }
+
+        function addTaskCategory() {
+            const name = document.getElementById('catName').value.trim();
+            const icon = document.getElementById('catIcon').value.trim() || '📌';
+            const reward = parseInt(document.getElementById('catReward').value) || 20;
+            const maxUsers = parseInt(document.getElementById('catMaxUsers').value) || 20;
+            if (!name) return toast('Enter name', 'error');
+            db.ref('config/taskCategories').push({ name, icon, defaultReward: reward, maxUsers, cooldown: 40,
+            screenshots: 2 });
+            document.getElementById('catName').value = '';
+            document.getElementById('catIcon').value = '📌';
+            document.getElementById('catReward').value = '';
+            document.getElementById('catMaxUsers').value = '';
+            toast('Category added', 'success');
+        }
+
+        function editCategory(key) {
+            db.ref('config/taskCategories/' + key).once('value', snap => {
+                const cat = snap.val();
+                if (!cat) return;
+                const name = prompt('Name:', cat.name);
+                if (name === null) return;
+                const icon = prompt('Icon:', cat.icon || '📌');
+                if (icon === null) return;
+                const reward = prompt('Reward:', cat.defaultReward || 20);
+                if (reward === null) return;
+                const maxUsers = prompt('Max Users:', cat.maxUsers || 20);
+                if (maxUsers === null) return;
+                db.ref('config/taskCategories/' + key).update({
+                    name: name.trim(),
+                    icon: icon.trim() || '📌',
+                    defaultReward: parseInt(reward) || 20,
+                    maxUsers: parseInt(maxUsers) || 20
+                }).then(() => toast('Updated', 'success'));
+            });
+        }
+
+        function deleteCategory(key) {
+            confirmAction('Delete this category?', () => {
+                db.ref('config/taskCategories/' + key).remove();
+                toast('Deleted', 'success');
+            });
+        }
+
+        // ===================================================
+        // TASK SETTINGS
+        // ===================================================
+        function loadTaskSettings() {
+            db.ref('config').on('value', snap => {
+                const c = snap.val() || {};
+                document.getElementById('tsFreeUnlock').value = c.freeTasksToUnlock || 3;
+                document.getElementById('tsPremUnlock').value = c.premiumTasksToUnlock || 0;
+                document.getElementById('tsFreeMaxCreate').value = c.freeMaxCreate || 1;
+                document.getElementById('tsPremMaxCreate').value = c.premiumMaxCreate || 5;
+                document.getElementById('tsFreeDaily').value = c.freeMaxDailyTasks || 5;
+                document.getElementById('tsPremDaily').value = c.premiumMaxDailyTasks || 20;
+            });
+        }
+
+        function saveTaskSettings() {
+            const updates = {
+                freeTasksToUnlock: parseInt(document.getElementById('tsFreeUnlock').value) || 3,
+                premiumTasksToUnlock: parseInt(document.getElementById('tsPremUnlock').value) || 0,
+                freeMaxCreate: parseInt(document.getElementById('tsFreeMaxCreate').value) || 1,
+                premiumMaxCreate: parseInt(document.getElementById('tsPremMaxCreate').value) || 5,
+                freeMaxDailyTasks: parseInt(document.getElementById('tsFreeDaily').value) || 5,
+                premiumMaxDailyTasks: parseInt(document.getElementById('tsPremDaily').value) || 20
+            };
+            db.ref('config').update(updates).then(() => toast('Saved', 'success'));
+        }
+
+        // ===================================================
+        // CAMPAIGNS
+        // ===================================================
+        function loadCampaigns() {
+            db.ref('campaigns').on('value', snap => {
+                const campaigns = [];
+                snap.forEach(c => { const d = c.val();
+                    d.key = c.key;
+                    campaigns.push(d); });
+                renderCampaigns(campaigns);
+            });
+        }
+
+        function renderCampaigns(campaigns) {
+            const tbody = document.getElementById('campaignBody');
+            const activeTab = document.querySelector('#campaignTabs .tab.active');
+            const filter = activeTab?.dataset?.status || 'all';
+            let filtered = campaigns;
+            if (filter !== 'all') filtered = campaigns.filter(c => c.status === filter);
+            filtered.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            tbody.innerHTML = '';
+            if (filtered.length === 0) {
+                tbody.innerHTML =
+                    `<tr><td colspan="5" class="text-center text-muted" style="padding:20px;">No campaigns</td></tr>`;
+                return;
+            }
+            filtered.forEach(c => {
+                const views = c.currentViews || 0;
+                const statusBadge = c.status === 'running' ? '<span class="badge badge-green">Active</span>' :
+                    c.status === 'completed' ? '<span class="badge badge-gold">Completed</span>' :
+                    '<span class="badge badge-gray">Pending</span>';
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b>${escapeHtml(c.userId || 'Unknown')}</b></td>
+                        <td style="max-width:100px;overflow:hidden;text-overflow:ellipsis;font-size:0.7rem;">${escapeHtml(c.url || 'N/A')}</td>
+                        <td>${views} / ${c.targetViews || 0}</td>
+                        <td>${statusBadge}</td>
+                        <td><button class="btn btn-sm btn-danger" onclick="deleteCampaign('${c.key}')"><i class="fas fa-trash"></i></button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function deleteCampaign(key) {
+            confirmAction('Delete this campaign?', () => {
+                db.ref('campaigns/' + key).remove();
+                toast('Deleted', 'success');
+            });
+        }
+
+        document.querySelectorAll('#campaignTabs .tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('#campaignTabs .tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                loadCampaigns();
+            });
+        });
+
+        // ===================================================
+        // TASKS
+        // ===================================================
+        function loadAllTasks() {
+            db.ref('tasks').on('value', snap => {
+                const tasks = [];
+                snap.forEach(c => { const d = c.val();
+                    d.key = c.key;
+                    tasks.push(d); });
+                renderAllTasks(tasks);
+            });
+        }
+
+        function renderAllTasks(tasks) {
+            const tbody = document.getElementById('allTasksBody');
+            const activeTab = document.querySelector('#taskTabs .tab.active');
+            const filter = activeTab?.dataset?.status || 'all';
+            let filtered = tasks;
+            if (filter === 'active') filtered = tasks.filter(t => t.status === 'active' || t.status === 'running');
+            else if (filter === 'completed') filtered = tasks.filter(t => t.status === 'completed' || t.isCompleted);
+            filtered.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            tbody.innerHTML = '';
+            if (filtered.length === 0) {
+                tbody.innerHTML =
+                    `<tr><td colspan="6" class="text-center text-muted" style="padding:20px;">No tasks</td></tr>`;
+                return;
+            }
+            filtered.forEach(task => {
+                const progress = task.maxUsers > 0 ? ((task.completedUsers || 0) / task.maxUsers * 100) : 0;
+                const statusBadge = task.status === 'active' || task.status === 'running' ?
+                    '<span class="badge badge-green">Active</span>' :
+                    task.status === 'completed' || task.isCompleted ?
+                    '<span class="badge badge-gold">Completed</span>' :
+                    '<span class="badge badge-gray">Inactive</span>';
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b>${escapeHtml(task.title || 'Task')}</b><br><small class="text-muted">${escapeHtml(task.category || 'General')}</small></td>
+                        <td>${escapeHtml(task.createdByName || task.createdBy || 'Unknown')}</td>
+                        <td><span class="badge badge-gold">${task.reward || 0}</span></td>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:4px;">
+                                <div class="progress-mini" style="width:60px;"><div class="fill gold" style="width:${Math.min(progress,100)}%;"></div></div>
+                                <span style="font-size:0.6rem;">${task.completedUsers||0}/${task.maxUsers}</span>
+                            </div>
+                        </td>
+                        <td>${statusBadge}</td>
+                        <td><button class="btn btn-sm btn-danger" onclick="deleteUserTask('${task.key}')"><i class="fas fa-trash"></i></button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function loadUserTasks() {
+            db.ref('tasks').on('value', snap => {
+                const tasks = [];
+                snap.forEach(c => { const d = c.val();
+                    d.key = c.key;
+                    tasks.push(d); });
+                renderUserTasks(tasks);
+            });
+        }
+
+        function renderUserTasks(tasks) {
+            const tbody = document.getElementById('userTasksBody');
+            tbody.innerHTML = '';
+            if (tasks.length === 0) {
+                tbody.innerHTML =
+                    `<tr><td colspan="5" class="text-center text-muted" style="padding:20px;">No tasks</td></tr>`;
+                return;
+            }
+            tasks.forEach(task => {
+                const progress = task.maxUsers > 0 ? ((task.completedUsers || 0) / task.maxUsers * 100) : 0;
+                const statusBadge = task.status === 'active' || task.status === 'running' ?
+                    '<span class="badge badge-green">Active</span>' :
+                    task.status === 'completed' || task.isCompleted ?
+                    '<span class="badge badge-gold">Completed</span>' :
+                    '<span class="badge badge-gray">Inactive</span>';
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b>${escapeHtml(task.title || 'Task')}</b><br><small class="text-muted">💰 ${task.reward||0}</small></td>
+                        <td>${escapeHtml(task.createdByName || task.createdBy || 'Unknown')}</td>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:4px;">
+                                <div class="progress-mini" style="width:60px;"><div class="fill blue" style="width:${Math.min(progress,100)}%;"></div></div>
+                                <span style="font-size:0.6rem;">${task.completedUsers||0}/${task.maxUsers}</span>
+                            </div>
+                        </td>
+                        <td>${statusBadge}</td>
+                        <td>
+                            <button class="btn btn-sm btn-danger" onclick="deleteUserTask('${task.key}')"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function refreshUserTasks() {
+            db.ref('tasks').once('value', () => toast('Refreshed', 'success'));
+        }
+
+        function deleteUserTask(key) {
+            confirmAction('Delete this task?', () => {
+                db.ref('tasks/' + key).remove();
+                toast('Deleted', 'success');
+            });
+        }
+
+        document.querySelectorAll('#taskTabs .tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('#taskTabs .tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                loadAllTasks();
+            });
+        });
+
+        // ===================================================
+        // TASK PROOFS
+        // ===================================================
+        function loadTaskProofs() {
+            db.ref('task_requests').on('value', snap => {
+                const proofs = [];
+                snap.forEach(c => { const d = c.val();
+                    d.key = c.key;
+                    proofs.push(d); });
+                renderTaskProofs(proofs);
+            });
+        }
+
+        function renderTaskProofs(proofs) {
+            const tbody = document.getElementById('proofBody');
+            const activeTab = document.querySelector('#proofTabs .tab.active');
+            const filter = activeTab?.dataset?.status || 'pending';
+            let filtered = proofs.filter(p => p.status === filter);
+            filtered.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+            let pendingCount = proofs.filter(p => p.status === 'pending').length;
+            document.getElementById('proofPendingCount').textContent = pendingCount;
+            document.getElementById('proofBadge').textContent = pendingCount;
+            document.getElementById('proofBadge').style.display = pendingCount > 0 ? 'inline' : 'none';
+
+            tbody.innerHTML = '';
+            if (filtered.length === 0) {
+                tbody.innerHTML =
+                    `<tr><td colspan="5" class="text-center text-muted" style="padding:20px;">No ${filter} proofs</td></tr>`;
+                return;
+            }
+            filtered.forEach(p => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b>${escapeHtml(p.userName || p.uid)}</b><br><small class="text-muted">${escapeHtml(p.uid)}</small></td>
+                        <td>${escapeHtml(p.taskName || 'Task')}</td>
+                        <td><span class="badge badge-gold">+${p.reward||0}</span></td>
+                        <td style="font-size:0.6rem;">${p.timestamp ? formatDate(p.timestamp) : 'N/A'}</td>
+                        <td>
+                            ${filter === 'pending' ? `
+                                <button class="btn btn-sm btn-success" onclick="approveProof('${p.key}','${p.uid}',${p.reward||0})"><i class="fas fa-check"></i></button>
+                                <button class="btn btn-sm btn-danger" onclick="rejectProof('${p.key}')"><i class="fas fa-times"></i></button>
+                            ` : `
+                                <button class="btn btn-sm btn-primary" onclick="viewUser('${p.uid}')"><i class="fas fa-eye"></i></button>
+                            `}
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function approveProof(reqId, uid, reward) {
+            confirmAction(`Approve proof for ${uid}? Reward: ${reward}`, () => {
+                db.ref(`users/${uid}/points`).set(firebase.database.ServerValue.increment(reward));
+                db.ref(`users/${uid}/tasksCompleted`).set(firebase.database.ServerValue.increment(1));
+                db.ref(`task_requests/${reqId}`).update({ status: 'approved', approvedAt: Date.now() });
+                logAudit('proof_approved', uid, '', { reward });
+                toast('Approved', 'success');
+            });
+        }
+
+        function rejectProof(reqId) {
+            confirmAction('Reject this proof?', () => {
+                db.ref(`task_requests/${reqId}`).update({ status: 'rejected', rejectedAt: Date.now() });
+                toast('Rejected', 'warning');
+            });
+        }
+
+        document.querySelectorAll('#proofTabs .tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('#proofTabs .tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                loadTaskProofs();
+            });
+        });
+
+        // ===================================================
+        // PREMIUM PACKAGES
+        // ===================================================
+        function loadPremiumPackages() {
+            db.ref('config/premiumPackages').on('value', snap => {
+                const container = document.getElementById('packagesList');
+                container.innerHTML = '';
+                if (!snap.exists()) {
+                    container.innerHTML =
+                        `<div class="empty-state"><i class="fas fa-crown"></i><h3>No Packages</h3></div>`;
+                    return;
+                }
+                snap.forEach(c => {
+                    const pkg = c.val();
+                    const statusBadge = pkg.status === 'active' ? '<span class="badge badge-green">Active</span>' :
+                        '<span class="badge badge-red">Inactive</span>';
+                    container.innerHTML += `
+                        <div class="glass-card" style="padding:10px;margin-bottom:6px;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
+                                <div style="font-size:0.78rem;">
+                                    <b style="color:var(--gold);">${escapeHtml(pkg.name)}</b>
+                                    <span class="badge badge-gold">💰 ${pkg.price}</span>
+                                    <span class="badge badge-blue">📅 ${pkg.days}d</span>
+                                    ${statusBadge}
+                                </div>
+                                <div>
+                                    <button class="btn btn-sm btn-primary" onclick="editPackage('${c.key}')"><i class="fas fa-edit"></i></button>
+                                    <button class="btn btn-sm btn-danger" onclick="deletePackage('${c.key}')"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+        }
+
+        function addPremiumPackage() {
+            const name = document.getElementById('pkgName').value.trim();
+            const price = parseInt(document.getElementById('pkgPrice').value);
+            const days = parseInt(document.getElementById('pkgDays').value);
+            const features = document.getElementById('pkgFeatures').value.trim();
+            if (!name) return toast('Enter name', 'error');
+            if (!price || price < 100) return toast('Invalid price', 'error');
+            if (!days || days < 1) return toast('Invalid days', 'error');
+            db.ref('config/premiumPackages').push({
+                name,
+                price,
+                days,
+                features: features || 'Standard',
+                status: 'active',
+                createdAt: Date.now()
+            }).then(() => {
+                document.getElementById('pkgName').value = '';
+                document.getElementById('pkgPrice').value = '';
+                document.getElementById('pkgDays').value = '';
+                document.getElementById('pkgFeatures').value = '';
+                toast('Added', 'success');
+            });
+        }
+
+        function editPackage(key) {
+            db.ref('config/premiumPackages/' + key).once('value', snap => {
+                const pkg = snap.val();
+                if (!pkg) return;
+                const name = prompt('Name:', pkg.name);
+                if (name === null) return;
+                const price = prompt('Price:', pkg.price);
+                if (price === null) return;
+                const days = prompt('Days:', pkg.days);
+                if (days === null) return;
+                db.ref('config/premiumPackages/' + key).update({
+                    name: name.trim(),
+                    price: parseInt(price) || 500,
+                    days: parseInt(days) || 30
+                }).then(() => toast('Updated', 'success'));
+            });
+        }
+
+        function deletePackage(key) {
+            confirmAction('Delete this package?', () => {
+                db.ref('config/premiumPackages/' + key).remove();
+                toast('Deleted', 'success');
+            });
+        }
+
+        // ===================================================
+        // PREMIUM REQUESTS
+        // ===================================================
+        function loadPremiumRequests() {
+            db.ref('premium_requests').orderByChild('status').equalTo('pending').on('value', snap => {
+                const requests = [];
+                snap.forEach(c => { const d = c.val();
+                    d.key = c.key;
+                    requests.push(d); });
+                renderPremiumRequests(requests);
+            });
+        }
+
+        function renderPremiumRequests(requests) {
+            const tbody = document.getElementById('premReqBody');
+            tbody.innerHTML = '';
+            document.getElementById('premReqBadge').textContent = requests.length;
+            document.getElementById('premReqBadge').style.display = requests.length > 0 ? 'inline' : 'none';
+
+            if (requests.length === 0) {
+                tbody.innerHTML =
+                    `<tr><td colspan="5" class="text-center text-muted" style="padding:20px;">No pending requests</td></tr>`;
+                return;
+            }
+            requests.forEach(req => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b>${escapeHtml(req.userName || req.userId)}</b><br><small class="text-muted">${escapeHtml(req.userId)}</small></td>
+                        <td><span class="badge badge-gold">${escapeHtml(req.packageName || 'Premium')}</span></td>
+                        <td>${formatCurrency(req.price || 0)}</td>
+                        <td>${escapeHtml(req.method || 'N/A')}</td>
+                        <td>
+                            <button class="btn btn-sm btn-success" onclick="approvePremiumReq('${req.key}','${req.userId}','${req.packageName}',${req.price||0},${req.days||30})"><i class="fas fa-check"></i></button>
+                            <button class="btn btn-sm btn-danger" onclick="rejectPremiumReq('${req.key}')"><i class="fas fa-times"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function approvePremiumReq(reqId, uid, packageName, price, days) {
+            confirmAction(`Approve ${packageName} for ${uid}?`, () => {
+                const expiry = Date.now() + (days * 86400000);
+                db.ref(`users/${uid}`).update({
+                    isPremium: true,
+                    premiumPackage: packageName,
+                    premiumExpiry: expiry,
+                    premiumStartDate: Date.now(),
+                    premiumPrice: price
+                });
+                db.ref(`premium_requests/${reqId}`).update({ status: 'approved', processedAt: Date.now() });
+                logAudit('premium_approved', uid, packageName, { price });
+                toast('Approved', 'success');
+            });
+        }
+
+        function rejectPremiumReq(reqId) {
+            confirmAction('Reject this request?', () => {
+                db.ref(`premium_requests/${reqId}`).update({ status: 'rejected', processedAt: Date.now() });
+                toast('Rejected', 'warning');
+            });
+        }
+
+        // ===================================================
+        // ENGINE
+        // ===================================================
+        function loadEngineLinks() {
+            db.ref('config/adminLinks').on('value', snap => {
+                const links = [];
+                snap.forEach(c => { const d = c.val();
+                    d.key = c.key;
+                    links.push(d); });
+                renderEngineLinks(links);
+            });
+        }
+
+        function renderEngineLinks(links) {
+            const tbody = document.getElementById('engineBody');
+            tbody.innerHTML = '';
+            if (links.length === 0) {
+                tbody.innerHTML =
+                    `<tr><td colspan="3" class="text-center text-muted" style="padding:20px;">No links</td></tr>`;
+                return;
+            }
+            links.forEach(link => {
+                const url = typeof link === 'string' ? link : link.url;
+                const views = typeof link === 'object' ? (link.views || 0) : 0;
+                tbody.innerHTML += `
+                    <tr>
+                        <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;font-size:0.7rem;">${escapeHtml(url)}</td>
+                        <td><span class="badge badge-blue">${views}</span></td>
+                        <td><button class="btn btn-sm btn-danger" onclick="deleteEngineLink('${link.key}')"><i class="fas fa-trash"></i></button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function addEngineLink() {
+            const url = document.getElementById('engUrl').value.trim();
+            if (!url) return toast('Enter URL', 'error');
+            db.ref('config/adminLinks').push({ url, views: 0, addedAt: Date.now() });
+            document.getElementById('engUrl').value = '';
+            toast('Added', 'success');
+        }
+
+        function deleteEngineLink(key) {
+            confirmAction('Delete this link?', () => {
+                db.ref('config/adminLinks/' + key).remove();
+                toast('Deleted', 'success');
+            });
+        }
+
+        // ===================================================
+        // SETTINGS
+        // ===================================================
+        function loadSettings() {
+            db.ref('config').on('value', snap => {
+                const c = snap.val() || {};
+                document.getElementById('sAppName').value = c.appName || '';
+                document.getElementById('sRefComm').value = c.refCommission || 10;
+                document.getElementById('sTgToken').value = c.tgBotToken || '';
+                document.getElementById('sTgChat').value = c.tgChatId || '';
+                document.getElementById('sBkash').value = c.paymentNumbers?.bkash || '';
+                document.getElementById('sNagad').value = c.paymentNumbers?.nagad || '';
+            });
+        }
+
+        function saveSettings() {
+            const updates = {
+                appName: document.getElementById('sAppName').value,
+                refCommission: parseInt(document.getElementById('sRefComm').value) || 10,
+                tgBotToken: document.getElementById('sTgToken').value,
+                tgChatId: document.getElementById('sTgChat').value,
+                paymentNumbers: {
+                    bkash: document.getElementById('sBkash').value,
+                    nagad: document.getElementById('sNagad').value
+                }
+            };
+            db.ref('config').update(updates).then(() => toast('Saved', 'success'));
+        }
+
+        // ===================================================
+        // AUDIT LOG
+        // ===================================================
+        function logAudit(action, targetUid, targetUser, details = {}) {
+            db.ref('audit_log').push({
+                action,
+                targetUid,
+                targetUser,
+                details,
+                admin: 'Admin',
+                timestamp: Date.now()
+            });
+        }
+
+        function loadAuditLog() {
+            db.ref('audit_log').limitToLast(50).on('value', snap => {
+                const tbody = document.getElementById('auditBody');
+                tbody.innerHTML = '';
+                if (!snap.exists()) {
+                    tbody.innerHTML =
+                        `<tr><td colspan="4" class="text-center text-muted" style="padding:20px;">No logs</td></tr>`;
+                    return;
+                }
+                const logs = [];
+                snap.forEach(c => { const l = c.val();
+                    l.key = c.key;
+                    logs.push(l); });
+                logs.reverse();
+                logs.forEach(l => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${l.admin || 'Admin'}</td>
+                            <td><span class="badge badge-blue">${escapeHtml(l.action)}</span></td>
+                            <td>${escapeHtml(l.targetUser || l.targetUid || 'N/A')}</td>
+                            <td style="font-size:0.6rem;">${formatDate(l.timestamp)}</td>
+                        </tr>
+                    `;
+                });
+            });
+        }
+
+        // ===================================================
+        // BADGE UPDATES
+        // ===================================================
+        function updateBadges() {
+            // Proofs
+            db.ref('task_requests').orderByChild('status').equalTo('pending').once('value', snap => {
+                const count = snap.numChildren();
+                document.getElementById('proofBadge').textContent = count;
+                document.getElementById('proofBadge').style.display = count > 0 ? 'inline' : 'none';
+            });
+            // Premium Requests
+            db.ref('premium_requests').orderByChild('status').equalTo('pending').once('value', snap => {
+                const count = snap.numChildren();
+                document.getElementById('premReqBadge').textContent = count;
+                document.getElementById('premReqBadge').style.display = count > 0 ? 'inline' : 'none';
+            });
+        }
+
+        // ===================================================
+        // NOTIFICATIONS BUTTON
+        // ===================================================
+        document.getElementById('notifBtn').addEventListener('click', function() {
+            // Show notification panel or jump to relevant sections
+            const hasAlerts = document.getElementById('notifDot').style.display === 'block';
+            if (hasAlerts) {
+                // Check what alerts exist
+                let alerts = [];
+                db.ref('task_requests').orderByChild('status').equalTo('pending').once('value', snap => {
+                    if (snap.numChildren() > 0) alerts.push('📸 ' + snap.numChildren() + ' pending proofs');
+                });
+                db.ref('premium_requests').orderByChild('status').equalTo('pending').once('value', snap => {
+                    if (snap.numChildren() > 0) alerts.push('👑 ' + snap.numChildren() + ' premium requests');
+                });
+                db.ref('error_log').orderByChild('status').equalTo('unresolved').once('value', snap => {
+                    if (snap.numChildren() > 0) alerts.push('🐛 ' + snap.numChildren() + ' unresolved errors');
+                });
+                if (alerts.length === 0) {
+                    toast('No new alerts', 'info');
+                } else {
+                    toast('🔔 ' + alerts.join(' | '), 'warning');
+                }
+            } else {
+                toast('✅ All clear! No alerts', 'success');
+            }
+        });
+
+        // ===================================================
+        // UPDATE NOTIFICATION DOT
+        // ===================================================
+        function updateNotificationDot() {
+            let hasAlerts = false;
+            db.ref('task_requests').orderByChild('status').equalTo('pending').once('value', snap => {
+                if (snap.numChildren() > 0) hasAlerts = true;
+            });
+            db.ref('premium_requests').orderByChild('status').equalTo('pending').once('value', snap => {
+                if (snap.numChildren() > 0) hasAlerts = true;
+            });
+            db.ref('error_log').orderByChild('status').equalTo('unresolved').once('value', snap => {
+                if (snap.numChildren() > 0) hasAlerts = true;
+                document.getElementById('notifDot').style.display = hasAlerts ? 'block' : 'none';
+            });
+        }
+
+        // ===================================================
+        // INIT
+        // ===================================================
+        function init() {
+            loadDashboard();
+            loadUsers();
+            loadCampaigns();
+            loadTaskCategories();
+            loadTaskSettings();
+            loadAllTasks();
+            loadUserTasks();
+            loadTaskProofs();
+            loadPremiumPackages();
+            loadPremiumRequests();
+            loadEngineLinks();
+            loadSettings();
+            loadAuditLog();
+            loadErrors();
+            setTimeout(updateNotificationDot, 2000);
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
