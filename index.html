@@ -1318,6 +1318,60 @@
             color: var(--text-secondary);
             font-weight: 600;
         }
+
+        /* ============================================================
+           NEW: CREATE TASK SECTION
+           ============================================================ */
+        .create-task-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--primary);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            margin-bottom: 20px;
+        }
+        .create-task-section h4 {
+            color: var(--primary-light);
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+        }
+
+        .task-preview-item {
+            background: var(--bg-input);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            border-left: 3px solid var(--primary);
+        }
+        .task-preview-item b {
+            color: var(--text-light);
+        }
+
+        .inactive-user-item {
+            background: var(--bg-secondary);
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .inactive-user-item .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .inactive-user-item .user-info b {
+            color: #fff;
+        }
+        .inactive-user-item .user-info .text-muted {
+            font-size: 0.75rem;
+        }
     </style>
 </head>
 <body>
@@ -1359,6 +1413,10 @@
                 </div>
                 <div class="menu-item" data-page="users" onclick="switchUserTab('suspicious')">
                     <i class="fas fa-shield-alt"></i> Suspicious
+                </div>
+                <div class="menu-item" data-page="inactive" onclick="navigate('inactive', this)">
+                    <i class="fas fa-clock"></i> Inactive Accounts
+                    <span class="badge-count" id="inactive-badge">0</span>
                 </div>
             </div>
 
@@ -1606,6 +1664,43 @@
         </section>
 
         <!-- ============================================================
+        PAGE: INACTIVE
+        ============================================================ -->
+        <section id="page-inactive" class="page">
+            <div class="card">
+                <div class="card-head">
+                    <span class="card-title"><i class="fas fa-clock"></i> Inactive Accounts</span>
+                    <span class="card-subtitle">Accounts offline for more than 1 day</span>
+                </div>
+
+                <!-- 1 Day Inactive -->
+                <div style="margin-bottom:24px;">
+                    <h4 style="color:var(--text-secondary);margin-bottom:12px;display:flex;align-items:center;gap:8px;">
+                        <span class="badge badge-warning">1 Day Inactive</span>
+                        <span class="text-muted" style="font-size:0.75rem;">(24+ hours offline)</span>
+                    </h4>
+                    <div id="inactive-1d-list">
+                        <p class="text-muted">Loading...</p>
+                    </div>
+                </div>
+
+                <!-- 7 Days Inactive -->
+                <div>
+                    <h4 style="color:var(--text-secondary);margin-bottom:12px;display:flex;align-items:center;gap:8px;">
+                        <span class="badge badge-danger">>7 Days Inactive</span>
+                        <span class="text-muted" style="font-size:0.75rem;">(168+ hours offline)</span>
+                        <button class="btn btn-sm btn-danger" onclick="bulkDeleteInactive7Days()" style="margin-left:auto;">
+                            <i class="fas fa-trash-alt"></i> Delete All
+                        </button>
+                    </h4>
+                    <div id="inactive-7d-list">
+                        <p class="text-muted">Loading...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================
         PAGE: SECURITY
         ============================================================ -->
         <section id="page-security" class="page">
@@ -1769,10 +1864,15 @@
                             <div class="form-group"><label>Max Users</label><input class="form-control" id="cat-users" type="number" placeholder="20"></div>
                         </div>
                         <div class="form-row">
+                            <div class="form-group"><label>Min Users</label><input class="form-control" id="cat-min-users" type="number" placeholder="1" value="1" min="1"></div>
                             <div class="form-group"><label>Cooldown (min)</label><input class="form-control" id="cat-cooldown" type="number" placeholder="40"></div>
-                            <div class="form-group"><label>📸 Screenshots</label><input class="form-control" id="cat-screenshots" type="number" placeholder="2" min="1" max="10"></div>
                         </div>
-                        <button class="btn btn-success" onclick="addTaskCategory()"><i class="fas fa-plus"></i> Add Category</button>
+                        <div class="form-row">
+                            <div class="form-group"><label>📸 Screenshots</label><input class="form-control" id="cat-screenshots" type="number" placeholder="2" min="1" max="10"></div>
+                            <div class="form-group" style="display:flex;align-items:flex-end;">
+                                <button class="btn btn-success btn-block" onclick="addTaskCategory()"><i class="fas fa-plus"></i> Add Category</button>
+                            </div>
+                        </div>
                     </div>
                     <div id="categories-list"><p class="text-muted">Loading...</p></div>
                 </div>
@@ -2205,6 +2305,7 @@
             if (pageId === 'premium') loadPremiumData();
             if (pageId === 'reports') loadReports();
             if (pageId === 'firebase') calculateFirebaseUsage();
+            if (pageId === 'inactive') loadInactiveUsers();
         }
 
         function toggleSidebar() {
@@ -2471,6 +2572,7 @@
                         <button class="btn btn-sm btn-gold" onclick="togglePremiumUser('${u.key}')"><i class="fas fa-crown"></i></button>
                         <button class="btn btn-sm btn-success" onclick="editBalance('${u.key}')"><i class="fas fa-coins"></i></button>
                         <button class="btn btn-sm ${u.isBanned ? 'btn-success' : 'btn-danger'}" onclick="toggleBanUser('${u.key}', ${!u.isBanned})"><i class="fas ${u.isBanned ? 'fa-unlock' : 'fa-ban'}"></i></button>
+                        <button class="btn btn-sm btn-info" onclick="showCredentials('${u.key}')"><i class="fas fa-key"></i></button>
                     </td>
                 </tr>`;
             }).join('');
@@ -2508,6 +2610,7 @@
                         <button class="btn btn-sm btn-gold" onclick="togglePremiumUser('${u.key}')"><i class="fas fa-crown"></i></button>
                         <button class="btn btn-sm btn-success" onclick="editBalance('${u.key}')"><i class="fas fa-coins"></i></button>
                         <button class="btn btn-sm ${u.isBanned ? 'btn-success' : 'btn-danger'}" onclick="toggleBanUser('${u.key}', ${!u.isBanned})"><i class="fas ${u.isBanned ? 'fa-unlock' : 'fa-ban'}"></i></button>
+                        <button class="btn btn-sm btn-info" onclick="showCredentials('${u.key}')"><i class="fas fa-key"></i></button>
                     </div>
                 </div>`;
             }).join('');
@@ -2576,7 +2679,172 @@
         ────────────────────────
         📅 Joined: ${u.lastActive || 'N/A'}
         👥 Referred: ${u.referredBy || 'None'}
-        💰 Ref Earnings: ${u.referralEarnings || 0}`);
+        💰 Ref Earnings: ${u.referralEarnings || 0}
+        🔑 Password: ${u.password || 'Not stored'}`);
+            });
+        }
+
+        // NEW: Show credentials (UID and Password)
+        function showCredentials(key) {
+            db.ref('users/' + key).once('value', snap => {
+                const u = snap.val();
+                if (!u) return toast('User not found');
+                alert(`🔑 USER CREDENTIALS
+        ────────────────────────
+        🆔 UID: ${u.uid || key}
+        🔑 Password: ${u.password || 'Not stored'}
+        👤 Name: ${u.name || 'N/A'}`);
+            });
+        }
+
+        // ============================================================
+        // INACTIVE USERS
+        // ============================================================
+        function loadInactiveUsers() {
+            const now = Date.now();
+            const oneDay = 24 * 60 * 60 * 1000;
+            const sevenDays = 7 * oneDay;
+
+            db.ref('users').once('value', snap => {
+                const users = snap.val() || {};
+                const inactive1d = [];
+                const inactive7d = [];
+
+                Object.keys(users).forEach(k => {
+                    const u = users[k];
+                    // Check if user has a lastActive timestamp
+                    if (u.lastActiveTimestamp) {
+                        const diff = now - u.lastActiveTimestamp;
+                        if (diff >= oneDay) {
+                            if (diff >= sevenDays) {
+                                inactive7d.push({ ...u, key: k, diff });
+                            } else {
+                                inactive1d.push({ ...u, key: k, diff });
+                            }
+                        }
+                    } else if (u.lastActive) {
+                        // Fallback to string date
+                        const lastActiveDate = new Date(u.lastActive).getTime();
+                        if (!isNaN(lastActiveDate)) {
+                            const diff = now - lastActiveDate;
+                            if (diff >= oneDay) {
+                                if (diff >= sevenDays) {
+                                    inactive7d.push({ ...u, key: k, diff });
+                                } else {
+                                    inactive1d.push({ ...u, key: k, diff });
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // Sort by inactive duration (longest first)
+                inactive1d.sort((a, b) => b.diff - a.diff);
+                inactive7d.sort((a, b) => b.diff - a.diff);
+
+                // Update badge count
+                document.getElementById('inactive-badge').textContent = inactive1d.length + inactive7d.length;
+
+                // Render 1 Day Inactive
+                const container1d = document.getElementById('inactive-1d-list');
+                if (inactive1d.length === 0) {
+                    container1d.innerHTML = '<p class="text-muted">No users inactive for more than 1 day.</p>';
+                } else {
+                    container1d.innerHTML = inactive1d.map(u => `
+                        <div class="inactive-user-item">
+                            <div class="user-info">
+                                <b>${u.name || 'Unknown'}</b>
+                                <span class="text-muted">${u.uid || u.key}</span>
+                                <span class="text-muted">⏳ ${timeAgo(Date.now() - u.diff)}</span>
+                                ${u.isBanned ? '<span class="badge badge-danger">Banned</span>' : ''}
+                                ${u.isPremium ? '<span class="badge badge-gold">Premium</span>' : ''}
+                            </div>
+                            <div>
+                                <button class="btn btn-sm btn-danger" onclick="deleteInactiveUser('${u.key}')"><i class="fas fa-trash"></i></button>
+                                <button class="btn btn-sm btn-primary" onclick="viewUser('${u.key}')"><i class="fas fa-eye"></i></button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+
+                // Render 7 Days Inactive
+                const container7d = document.getElementById('inactive-7d-list');
+                if (inactive7d.length === 0) {
+                    container7d.innerHTML = '<p class="text-muted">No users inactive for more than 7 days.</p>';
+                } else {
+                    container7d.innerHTML = inactive7d.map(u => `
+                        <div class="inactive-user-item">
+                            <div class="user-info">
+                                <b>${u.name || 'Unknown'}</b>
+                                <span class="text-muted">${u.uid || u.key}</span>
+                                <span class="text-muted">⏳ ${timeAgo(Date.now() - u.diff)}</span>
+                                ${u.isBanned ? '<span class="badge badge-danger">Banned</span>' : ''}
+                                ${u.isPremium ? '<span class="badge badge-gold">Premium</span>' : ''}
+                            </div>
+                            <div>
+                                <button class="btn btn-sm btn-danger" onclick="deleteInactiveUser('${u.key}')"><i class="fas fa-trash"></i></button>
+                                <button class="btn btn-sm btn-primary" onclick="viewUser('${u.key}')"><i class="fas fa-eye"></i></button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            });
+        }
+
+        function deleteInactiveUser(key) {
+            if (!confirm(`Permanently delete this user (${key})? This action cannot be undone!`)) return;
+            db.ref('users/' + key).remove()
+                .then(() => {
+                    toast('✅ User deleted permanently');
+                    loadInactiveUsers();
+                    renderUsers();
+                })
+                .catch(e => toast('❌ Error: ' + e.message));
+        }
+
+        function bulkDeleteInactive7Days() {
+            if (!confirm('⚠️ Permanently delete ALL users inactive for more than 7 days? This cannot be undone!')) return;
+            if (!confirm('Are you absolutely sure?')) return;
+
+            const now = Date.now();
+            const sevenDays = 7 * 24 * 60 * 60 * 1000;
+
+            db.ref('users').once('value', snap => {
+                const users = snap.val() || {};
+                const toDelete = [];
+                Object.keys(users).forEach(k => {
+                    const u = users[k];
+                    if (u.lastActiveTimestamp) {
+                        const diff = now - u.lastActiveTimestamp;
+                        if (diff >= sevenDays) {
+                            toDelete.push(k);
+                        }
+                    } else if (u.lastActive) {
+                        const lastActiveDate = new Date(u.lastActive).getTime();
+                        if (!isNaN(lastActiveDate)) {
+                            const diff = now - lastActiveDate;
+                            if (diff >= sevenDays) {
+                                toDelete.push(k);
+                            }
+                        }
+                    }
+                });
+
+                if (toDelete.length === 0) {
+                    toast('No users inactive for more than 7 days to delete.');
+                    return;
+                }
+
+                if (!confirm(`Delete ${toDelete.length} users permanently?`)) return;
+
+                const promises = toDelete.map(k => db.ref('users/' + k).remove());
+                Promise.all(promises)
+                    .then(() => {
+                        toast(`✅ ${toDelete.length} users deleted permanently`);
+                        loadInactiveUsers();
+                        renderUsers();
+                    })
+                    .catch(e => toast('❌ Error: ' + e.message));
             });
         }
 
@@ -2621,7 +2889,9 @@
                 container.innerHTML = duplicates.map(ip => {
                     const users = ipMap[ip];
                     return `<div style="background:var(--bg-secondary);padding:12px;border-radius:var(--radius-sm);margin-bottom:8px;border:1px solid var(--border);">
-                        <h4 style="color:var(--text);font-size:0.85rem;">🌐 IP: ${ip} <span class="badge badge-warning">${users.length} accounts</span></h4>
+                        <h4 style="color:var(--text);font-size:0.85rem;">🌐 IP: ${ip} <span class="badge badge-warning">${users.length} accounts</span>
+                            <button class="btn btn-sm btn-danger" onclick="banAllByIP('${ip}')" style="margin-left:8px;"><i class="fas fa-ban"></i> Ban All</button>
+                        </h4>
                         ${users.map(u => `<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.8rem;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:4px;">
                             <span><b>${u.name || 'Unknown'}</b> <span class="text-muted">${u.uid || u.key}</span></span>
                             <span>${u.isBanned ? '🚫 Banned' : u.isPremium ? '👑 Premium' : 'Free'}</span>
@@ -2629,6 +2899,31 @@
                         </div>`).join('')}
                     </div>`;
                 }).join('');
+            });
+        }
+
+        // NEW: Ban all users by IP
+        function banAllByIP(ip) {
+            if (!confirm(`⚠️ Are you sure you want to BAN ALL users with IP: ${ip}? This action cannot be undone!`)) return;
+            db.ref('users').once('value', snap => {
+                const users = snap.val() || {};
+                let bannedCount = 0;
+                let updates = {};
+                Object.keys(users).forEach(k => {
+                    const u = users[k];
+                    if (u.ipAddress === ip && !u.isBanned) {
+                        updates[k] = { isBanned: true, violations: 5 };
+                        bannedCount++;
+                    }
+                });
+                if (bannedCount === 0) return toast('No active users found with this IP to ban.');
+                // Apply updates
+                Object.keys(updates).forEach(key => {
+                    db.ref('users/' + key).update(updates[key]);
+                });
+                toast(`✅ ${bannedCount} users banned by IP ${ip}`);
+                // Reload security data
+                loadDuplicateIP();
             });
         }
 
@@ -2653,7 +2948,9 @@
                 container.innerHTML = duplicates.map(device => {
                     const users = deviceMap[device];
                     return `<div style="background:var(--bg-secondary);padding:12px;border-radius:var(--radius-sm);margin-bottom:8px;border:1px solid var(--border);">
-                        <h4 style="color:var(--text);font-size:0.85rem;">📱 Device: ${device.substring(0,16)}... <span class="badge badge-warning">${users.length} accounts</span></h4>
+                        <h4 style="color:var(--text);font-size:0.85rem;">📱 Device: ${device.substring(0,16)}... <span class="badge badge-warning">${users.length} accounts</span>
+                            <button class="btn btn-sm btn-danger" onclick="banAllByDevice('${device}')" style="margin-left:8px;"><i class="fas fa-ban"></i> Ban All</button>
+                        </h4>
                         ${users.map(u => `<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.8rem;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:4px;">
                             <span><b>${u.name || 'Unknown'}</b> <span class="text-muted">${u.uid || u.key}</span></span>
                             <span>${u.isBanned ? '🚫 Banned' : u.isPremium ? '👑 Premium' : 'Free'}</span>
@@ -2661,6 +2958,29 @@
                         </div>`).join('')}
                     </div>`;
                 }).join('');
+            });
+        }
+
+        // NEW: Ban all users by Device ID
+        function banAllByDevice(deviceId) {
+            if (!confirm(`⚠️ Are you sure you want to BAN ALL users with Device: ${deviceId.substring(0,16)}...? This action cannot be undone!`)) return;
+            db.ref('users').once('value', snap => {
+                const users = snap.val() || {};
+                let bannedCount = 0;
+                let updates = {};
+                Object.keys(users).forEach(k => {
+                    const u = users[k];
+                    if (u.deviceId === deviceId && !u.isBanned) {
+                        updates[k] = { isBanned: true, violations: 5 };
+                        bannedCount++;
+                    }
+                });
+                if (bannedCount === 0) return toast('No active users found with this device to ban.');
+                Object.keys(updates).forEach(key => {
+                    db.ref('users/' + key).update(updates[key]);
+                });
+                toast(`✅ ${bannedCount} users banned by Device`);
+                loadDuplicateDevice();
             });
         }
 
@@ -3000,6 +3320,7 @@
                             <span class="cat-name">${cat.icon || '📌'} ${cat.name}</span>
                             <span class="cat-detail">💰 ${cat.defaultReward || 20} Pts</span>
                             <span class="cat-detail">👥 ${cat.maxUsers || 20}</span>
+                            <span class="cat-detail">🔽 ${cat.minUsers || 1}</span>
                             <span class="cat-detail">⏳ ${cat.cooldown || 40} min</span>
                             <span class="cat-detail">📸 ${cat.screenshots || 2}</span>
                         </div>
@@ -3018,24 +3339,29 @@
             const icon = document.getElementById('cat-icon').value.trim() || '📌';
             const reward = parseInt(document.getElementById('cat-reward').value) || 20;
             const maxUsers = parseInt(document.getElementById('cat-users').value) || 20;
+            const minUsers = parseInt(document.getElementById('cat-min-users').value) || 1;
             const cooldown = parseInt(document.getElementById('cat-cooldown').value) || 40;
             const screenshots = parseInt(document.getElementById('cat-screenshots').value) || 2;
 
             if (!name) return toast('Enter category name');
             if (reward < 5 || reward > 100) return toast('Reward must be 5-100');
             if (maxUsers < 5 || maxUsers > 100) return toast('Max Users must be 5-100');
+            if (minUsers < 1) return toast('Min Users must be at least 1');
+            if (minUsers > maxUsers) return toast('Min Users cannot be greater than Max Users');
 
             db.ref('config/taskCategories').push({
                 name: name,
                 icon: icon,
                 defaultReward: reward,
                 maxUsers: maxUsers,
+                minUsers: minUsers,
                 cooldown: cooldown,
                 screenshots: screenshots
             }).then(() => {
                 document.getElementById('cat-name').value = '';
                 document.getElementById('cat-reward').value = '';
                 document.getElementById('cat-users').value = '';
+                document.getElementById('cat-min-users').value = '1';
                 document.getElementById('cat-cooldown').value = '';
                 document.getElementById('cat-screenshots').value = '';
                 toast('✅ Category added');
@@ -3052,10 +3378,15 @@
                 if (reward === null) return;
                 const maxUsers = prompt('Max Users:', cat.maxUsers || 20);
                 if (maxUsers === null) return;
+                const minUsers = prompt('Min Users:', cat.minUsers || 1);
+                if (minUsers === null) return;
+                if (parseInt(minUsers) < 1) return toast('Min Users must be at least 1');
+                if (parseInt(minUsers) > parseInt(maxUsers)) return toast('Min Users cannot be greater than Max Users');
                 db.ref('config/taskCategories/' + key).update({
                     name: name.trim(),
                     defaultReward: parseInt(reward) || 20,
-                    maxUsers: parseInt(maxUsers) || 20
+                    maxUsers: parseInt(maxUsers) || 20,
+                    minUsers: parseInt(minUsers) || 1
                 }).then(() => toast('✅ Category updated'));
             });
         }
@@ -3587,6 +3918,7 @@
             loadTaskSettings();
             loadTaskCounts();
             loadSecurityData();
+            loadInactiveUsers();
 
             // Close sidebar on outside click
             document.addEventListener('click', function(e) {
@@ -3603,6 +3935,9 @@
             setInterval(() => {
                 if (document.getElementById('page-dashboard').classList.contains('active')) {
                     refreshDashboard();
+                }
+                if (document.getElementById('page-inactive').classList.contains('active')) {
+                    loadInactiveUsers();
                 }
             }, 30000);
 
@@ -3649,6 +3984,12 @@
         window.setReportRange = setReportRange;
         window.refreshDashboard = refreshDashboard;
         window.calculateFirebaseUsage = calculateFirebaseUsage;
+        window.banAllByIP = banAllByIP;
+        window.banAllByDevice = banAllByDevice;
+        window.loadInactiveUsers = loadInactiveUsers;
+        window.deleteInactiveUser = deleteInactiveUser;
+        window.bulkDeleteInactive7Days = bulkDeleteInactive7Days;
+        window.showCredentials = showCredentials;
     </script>
 </body>
 </html>
