@@ -3127,6 +3127,7 @@
                         t.status === 'completed' || t.isCompleted ? '<span class="badge badge-gold">✅ Completed</span>' :
                         t.status === 'inactive' ? '<span class="badge badge-gray">⏸️ Inactive</span>' :
                         '<span class="badge badge-info">⏳ Pending</span>';
+
                     tbody.innerHTML += `<tr>
                         <td><b>${t.title || 'Untitled'}</b><br><small class="text-muted">💰 ${t.reward || 0} Pts</small></td>
                         <td><b>${t.createdByName || 'Unknown'}</b><br><small class="text-muted">${t.createdBy || ''}</small></td>
@@ -3181,7 +3182,9 @@
                 html += `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:4px;font-size:0.85rem;">
                     <span><b>${t.title || 'Untitled'}</b> <span class="text-muted">${t.createdByName || ''}</span></span>
                     <span>💰 ${t.reward || 0} Pts | 👥 ${t.completedUsers||0}/${t.maxUsers}</span>
-                    <button class="btn btn-sm btn-primary" onclick="viewTask('${c.key}')">View</button>
+                    <div>
+                        <button class="btn btn-sm btn-primary" onclick="viewTask('${c.key}')">View</button>
+                    </div>
                 </div>`;
             });
             return html || '<p class="text-muted">No tasks</p>';
